@@ -1,0 +1,77 @@
+package com.market.acm.Service;
+
+import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
+import com.market.acm.Model.Entities.Main_Storage;
+import com.market.acm.Model.Entities.Market;
+import com.market.acm.Model.Mapper.MarketReqToMarket;
+import com.market.acm.Model.Repository.MarketRepository;
+import com.market.acm.Utilities.ConnectionClass;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.sql.*;
+import java.util.ArrayList;
+
+@Service
+public class MarketService {
+
+    @Autowired
+    private MainStorageService mainStorageService = new MainStorageService();
+
+    @Autowired
+    private SalesService salesService = new SalesService();
+
+    @Autowired
+    private MarketStorageService marketStorageService = new MarketStorageService();
+
+
+    public Object saveMarket(MarketReqDto marketReqDto) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        Market market = new MarketReqToMarket().reqToMarket(marketReqDto);
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(MarketRepository.createMarket, Statement.RETURN_GENERATED_KEYS);
+            preparedStatement.setString(1, market.getCity());
+            preparedStatement.executeUpdate();
+            resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                market.setMarket_id(resultSet.getInt(1));
+                Object status = initializingMarket(market.getMarket_id(), connection);
+                connection.commit();
+                if (status instanceof SQLException)
+                    return status;
+            }
+        } catch (SQLException e) {
+            ConnectionClass.rollbackConnection(connection);
+            return e;
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+        return market;
+    }
+
+    public Object initializingMarket(int market_id, Connection connection) {
+        Object status = (ArrayList<Main_Storage>) this.mainStorageService.getAllMainStorageProducts();
+        ArrayList<Integer> sales_id;
+        if (status instanceof ArrayList) {
+            ArrayList<Main_Storage> products = (ArrayList<Main_Storage>) status;
+            status = this.marketStorageService.initializingMarketStorage(connection, products, market_id);
+            if (status instanceof SQLException)
+                return status;
+            else {
+                status = this.salesService.initializingSales(connection, products);
+                if (status instanceof SQLException)
+                    return status;
+                else {
+                    sales_id = (ArrayList<Integer>) status;
+                    return this.salesService.initializingMarketSales(connection, market_id, sales_id);
+                }
+            }
+        } else
+            return status;
+    }
+
+
+}
