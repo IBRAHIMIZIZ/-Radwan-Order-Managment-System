@@ -42,7 +42,7 @@ public class MarketStorageService {
         } catch (SQLException e) {
             System.out.println("Market Storage Service");
             logger.error("Error in check Product Quantity  {} : ", e.getMessage());
-            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+            return e;
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -66,7 +66,7 @@ public class MarketStorageService {
             System.out.println("Market Storage Service");
             logger.error("Error in initializing Market Storage {} : ", e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+            return e;
         }
 
     }
@@ -75,18 +75,18 @@ public class MarketStorageService {
         PreparedStatement preparedStatement = null;
         try {
             for (Integer id : marketId) {
-                preparedStatement = connection.prepareStatement("insert into market_storage values(null,?,0,?,?)");
+                preparedStatement = connection.prepareStatement(StorageRepository.initializingNewProduct);
                 preparedStatement.setInt(1, product.getProduct_id());
                 preparedStatement.setInt(2, id);
                 preparedStatement.setFloat(3, product.getPrice());
-                preparedStatement.addBatch();
+                preparedStatement.executeUpdate();
             }
-            preparedStatement.executeBatch();
             return product;
         } catch (SQLException e) {
+            ConnectionClass.rollbackConnection(connection);
             System.out.println("Market Storage Service");
             logger.error("Error in initializing New Product  {} : ", e.getMessage());
-            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+            return e;
         }
 
     }

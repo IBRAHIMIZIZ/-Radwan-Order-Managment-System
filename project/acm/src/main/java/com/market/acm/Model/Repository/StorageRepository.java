@@ -13,4 +13,7 @@ public class StorageRepository {
     public static final String getInitializingMarketSales = "insert into market_sales values (?,?)";
     public static final String getQuantity = "select quantity from main_storage where product_id = ?";
     public static final String subtractQuantity = "UPDATE main_storage SET quantity = quantity - ? WHERE product_id = ?";
+    public static final String initializingNewProduct = "insert into market_storage values(null,?,?,0,?)";
+    public static final String initializingNewProductSales = "insert into sales values(null,?,?,?,?,0,0)";
+    public static final String initializingNewProductMarketSales = "insert into market_sales values(?,?)";
 }

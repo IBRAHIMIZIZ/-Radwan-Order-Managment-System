@@ -50,7 +50,7 @@ public class MainStorageService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
             logger.error("Error in restock  {} : ", e.getMessage());
-            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+            return e;
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
@@ -116,7 +116,7 @@ public class MainStorageService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
             logger.error("Error in get All Main Storage Products  {} : ", e.getMessage());
-            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+            return e;
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -139,12 +139,12 @@ public class MainStorageService {
         } catch (SQLException e) {
             logger.error("Main Storage Service");
             logger.error("Error in get Price  {} : ", e.getMessage());
-            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+            return e;
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
 
-        return null;
+        return new SQLException();
     }
 
     public static boolean checkQuantity(int productId, int quantity) {
@@ -172,6 +172,7 @@ public class MainStorageService {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+        Object status = new Object();
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(StorageRepository.addProduct, Statement.RETURN_GENERATED_KEYS);//
@@ -184,8 +185,13 @@ public class MainStorageService {
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 product.setProduct_id(resultSet.getInt(1));
+                System.out.println(product.getProduct_id());
             }
+            status = initializingNewProduct(connection, product);
             connection.commit();
+            if (status instanceof SQLException)
+                return this.sqlErrors.createDataErrors(((SQLException) status).getErrorCode(), "");
+
         } catch (SQLException e) {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
@@ -225,5 +231,17 @@ public class MainStorageService {
                 }
             }
         }
+    }
+
+    public static void main(String[] args) {
+        Main_Storage product = new Main_Storage();
+        MainStorageService service = new MainStorageService();
+        product.setPrice(99.99f);
+        product.setQuantity(10);
+        product.setName("test");
+        product.setCategory("test");
+        product.setBrand("test");
+        service.addNewProduct(product);
+
     }
 }
