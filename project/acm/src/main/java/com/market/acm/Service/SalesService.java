@@ -40,9 +40,10 @@ public class SalesService {
         return sale_ids;
     }
 
-    public Object initializingSales(Connection connection, PreparedStatement preparedStatement, ArrayList<Main_Storage> products) {
+    public Object initializingSales(Connection connection, ArrayList<Main_Storage> products) {
         ResultSet resultSet = null;
         ArrayList<Integer> sale_ids = new ArrayList<>();
+        PreparedStatement preparedStatement = null;
         try {
             for (int i = 0; i < products.size(); i++) {
                 preparedStatement = connection.prepareStatement(StorageRepository.initializingSales, Statement.RETURN_GENERATED_KEYS);
@@ -65,19 +66,23 @@ public class SalesService {
 
     }
 
-    public Object initializingNewProductSales(Connection connection, PreparedStatement preparedStatement, Main_Storage product, int numberOfMarkets) {
+    public Object initializingNewProductSales(Connection connection, Main_Storage product, int numberOfMarkets) {
         ArrayList<Integer> sale_ids = new ArrayList<>();
+        PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         try {
             for (int i = 0; i < numberOfMarkets; i++) {
-                preparedStatement = connection.prepareStatement("insert into sales values(null,?,?,?,?,0,0)");//pid c b n
+                preparedStatement = connection.prepareStatement("insert into sales values(null,?,?,?,?,0,0)", Statement.RETURN_GENERATED_KEYS);//pid c b n
                 preparedStatement.setInt(1, product.getProduct_id());
                 preparedStatement.setString(2, product.getCategory());
                 preparedStatement.setString(3, product.getBrand());
                 preparedStatement.setString(4, product.getName());
-                preparedStatement.addBatch();
+                preparedStatement.executeUpdate();
+                resultSet = preparedStatement.getGeneratedKeys();
+                if (resultSet.next()) {
+                    sale_ids.add(resultSet.getInt(1));
+                }
             }
-
         } catch (SQLException e) {
             logger.error("Sales Service");
             logger.error("error in initializing New Product Sales  {} : ", e.getMessage());
@@ -86,7 +91,8 @@ public class SalesService {
         return sale_ids;
     }
 
-    public Object initializingNewProductMarketSales(Connection connection, PreparedStatement preparedStatement, ArrayList<Integer> market_ids, ArrayList<Integer> sale_ids) {
+    public Object initializingNewProductMarketSales(Connection connection, ArrayList<Integer> market_ids, ArrayList<Integer> sale_ids) {
+        PreparedStatement preparedStatement = null;
         try {
             for (int i = 0; i < market_ids.size(); i++) {
                 preparedStatement = connection.prepareStatement("insert into market_sales values(?,?)");
@@ -94,6 +100,7 @@ public class SalesService {
                 preparedStatement.setInt(2, sale_ids.get(i));
                 preparedStatement.addBatch();
             }
+            preparedStatement.executeBatch();
         } catch (SQLException e) {
             logger.error("Sales Service");
             logger.error("error in initializing New Product Sales  {} : ", e.getMessage());
