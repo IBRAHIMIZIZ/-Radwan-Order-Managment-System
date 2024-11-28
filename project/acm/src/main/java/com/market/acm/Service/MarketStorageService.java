@@ -5,6 +5,10 @@ import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Model.Repository.StorageRepository;
 import com.market.acm.Utilities.ConnectionClass;
+import com.market.acm.Valdtion.Errors.SqlErrors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
@@ -15,6 +19,11 @@ import java.util.ArrayList;
 
 @Service
 public class MarketStorageService {
+
+    private Logger logger = LoggerFactory.getLogger(SQLException.class);
+
+    @Autowired
+    private SqlErrors sqlErrors = new SqlErrors();
 
     public Object checkProductQuantity(SellProductReq data) {
         Connection connection = ConnectionClass.getConnection();
@@ -31,7 +40,9 @@ public class MarketStorageService {
             }
             connection.commit();
         } catch (SQLException e) {
-            return e;
+            System.out.println("Market Storage Service");
+            logger.error("Error in check Product Quantity  {} : ", e.getMessage());
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -52,12 +63,32 @@ public class MarketStorageService {
             }
             return true;
         } catch (SQLException e) {
-            System.out.println(e.getMessage() + " initializingMarketStorage ");
+            System.out.println("Market Storage Service");
+            logger.error("Error in initializing Market Storage {} : ", e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         }
 
     }
 
+    public Object initializingNewProduct(Connection connection, Main_Storage product, ArrayList<Integer> marketId) {
+        PreparedStatement preparedStatement = null;
+        try {
+            for (Integer id : marketId) {
+                preparedStatement = connection.prepareStatement("insert into market_storage values(null,?,0,?,?)");
+                preparedStatement.setInt(1, product.getProduct_id());
+                preparedStatement.setInt(2, id);
+                preparedStatement.setFloat(3, product.getPrice());
+                preparedStatement.addBatch();
+            }
+            preparedStatement.executeBatch();
+            return product;
+        } catch (SQLException e) {
+            System.out.println("Market Storage Service");
+            logger.error("Error in initializing New Product  {} : ", e.getMessage());
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+        }
+
+    }
 
 }

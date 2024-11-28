@@ -6,7 +6,11 @@ import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Mapper.MarketReqToMarket;
 import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Utilities.ConnectionClass;
+import com.market.acm.Valdtion.Errors.SqlErrors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.logging.java.JavaLoggingSystem;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
@@ -23,6 +27,11 @@ public class MarketService {
 
     @Autowired
     private MarketStorageService marketStorageService = new MarketStorageService();
+
+    @Autowired
+    private SqlErrors sqlError = new SqlErrors();
+
+    private Logger logger = LoggerFactory.getLogger(SQLException.class);
 
 
     public Object saveMarket(MarketReqDto marketReqDto) {
@@ -44,6 +53,7 @@ public class MarketService {
                     return status;
             }
         } catch (SQLException e) {
+            logger.error("Error in saving market {} : ",e.getMessage());
             ConnectionClass.rollbackConnection(connection);
             return e;
         } finally {
@@ -72,6 +82,22 @@ public class MarketService {
         } else
             return status;
     }
-
+    public Object getAllMarketsIds() {
+        ArrayList<Integer> ids = new ArrayList<>();
+        PreparedStatement preparedStatement = null;
+        Connection connection = ConnectionClass.getConnection();
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement("select market_id from market");
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                ids.add(resultSet.getInt(1));
+            }
+        }catch (SQLException e){
+            logger.error("Error in get all markets ids {} : ",e.getMessage());
+            return sqlError.createServerErrors(12);
+        }
+        return ids;
+    }
 
 }
