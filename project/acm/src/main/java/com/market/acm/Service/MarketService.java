@@ -55,7 +55,7 @@ public class MarketService {
         } catch (SQLException e) {
             logger.error("Error in saving market {} : ",e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return sqlError.createDataErrors(e.getErrorCode(),"");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -95,7 +95,7 @@ public class MarketService {
             }
         }catch (SQLException e){
             logger.error("Error in get all markets ids {} : ",e.getMessage());
-            return sqlError.createServerErrors(12);
+            return sqlError.createServerErrors(e.getErrorCode());
         }
         return ids;
     }

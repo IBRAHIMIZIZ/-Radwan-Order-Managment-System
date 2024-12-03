@@ -8,7 +8,9 @@ import com.market.acm.Model.Mapper.EmployeeReqToEmployee;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Model.Repository.EmployeeRepository;
 import com.market.acm.Utilities.Hashing;
+import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
@@ -16,6 +18,9 @@ import java.sql.*;
 
 @Service
 public class EmployeeService {
+
+    @Autowired
+    private SqlErrors sqlError = new SqlErrors();
 
     public Object saveEmployee(EmployeeReqDTO employeeReqDTO) {
         Connection connection = ConnectionClass.getConnection();
@@ -87,6 +92,7 @@ public class EmployeeService {
 
     public Object empLogin(LoginDto loginDto) {
         Connection connection = ConnectionClass.getConnection();
+        LoginResponse response = new LoginResponse();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         //loginDto.setPassword(Hashing.hashPassword(loginDto.getPassword()));
@@ -96,16 +102,23 @@ public class EmployeeService {
             preparedStatement.setString(2, loginDto.getPassword());
             resultSet = preparedStatement.executeQuery();
             if (resultSet.next()) {
-                LoginResponse response  = new LoginResponse();
+
                 response.setEmployee_id(resultSet.getInt("employee_id"));
                 response.setEmployee_name(resultSet.getString("name"));
                 response.setEmail(resultSet.getString("email"));
                 response.setRole(resultSet.getString("role"));
-
+                switch (response.getRole()) {
+                    case "Admin":
+                        break;
+                    case "Manager":
+                        break;
+                    default:
+                        return new Result().getLoginResponse(response);
+                }
             }
         } catch (SQLException e) {
             System.out.println(e.getMessage());
-            return new Result().getLoginResponse(e);
+            return new SqlErrors().createDataErrors(e.getErrorCode(), "unknown error");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }

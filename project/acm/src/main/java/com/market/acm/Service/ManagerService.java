@@ -6,6 +6,7 @@ import com.market.acm.Model.Entities.Market_Manager;
 import com.market.acm.Model.Mapper.ManagerReqToManager;
 import com.market.acm.Model.Repository.ManagerRepository;
 import com.market.acm.Utilities.ConnectionClass;
+import com.market.acm.Valdtion.Errors.SqlErrors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,10 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 @Service
 public class ManagerService {
+
+    @Autowired
+    private SqlErrors sqlError = new SqlErrors();
+
     @Autowired
     private OrderService orderService = new OrderService();
 

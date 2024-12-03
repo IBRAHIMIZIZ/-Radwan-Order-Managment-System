@@ -13,6 +13,7 @@ import com.market.acm.Model.Repository.AdminRepository;
 import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Model.Repository.OrderRepository;
 import com.market.acm.Utilities.ConnectionClass;
+import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,9 @@ public class AdminService {
     @Autowired
     private ManagerService managerService = new ManagerService();
 
+    @Autowired
+    private SqlErrors sqlError = new SqlErrors();
+
     public Object saveAdmin(AdminReqDTO adminReqDTO, EmployeeReqDTO employeeReqDTO) {
         Employee employee = (Employee) employeeService.saveEmployee(employeeReqDTO);
         Admin admin = new AdminReqToAdmin().reqToAdmin(adminReqDTO, employee);
@@ -51,7 +55,7 @@ public class AdminService {
             ConnectionClass.rollbackConnection(connection);
             System.out.println(e.getMessage());
             employeeService.deleteEmployee(admin.getEmployee_id());
-            return new Result().saveUserResponse("");
+            return sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
@@ -67,7 +71,7 @@ public class AdminService {
         for (Orders order : orders) {
             if (order.getOrder_id() == orderId) {
                 Market market = new Market();
-                market.setMarket_id(getMarketId(orderId));
+                market.setMarket_id((int) getMarketId(orderId));
                 order.setMarket(market);
                 return order;
             }
@@ -75,7 +79,7 @@ public class AdminService {
         return null;
     }
 
-    public ArrayList<Orders> getAllOrders() {
+    public Object getAllOrders() {
         ArrayList<Orders> orders = new ArrayList<>();
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
@@ -95,6 +99,7 @@ public class AdminService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -103,7 +108,7 @@ public class AdminService {
     }
 
 
-    public static int getMarketId(int orderId) {
+    public Object getMarketId(int orderId) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
@@ -119,6 +124,7 @@ public class AdminService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -147,7 +153,7 @@ public class AdminService {
                 } catch (SQLException e) {
                     System.out.println(e.getMessage());
                     ConnectionClass.rollbackConnection(connection);
-                    return e;
+                    return this.sqlError.createDataErrors(e.getErrorCode(), "");
                 } finally {
                     ConnectionClass.closeConnection(connection, preparedStatement);
                 }
@@ -178,7 +184,7 @@ public class AdminService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement);
         }
@@ -198,7 +204,7 @@ public class AdminService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement);
         }
@@ -215,7 +221,7 @@ public class AdminService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement);
         }
@@ -231,7 +237,7 @@ public class AdminService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement);
         }

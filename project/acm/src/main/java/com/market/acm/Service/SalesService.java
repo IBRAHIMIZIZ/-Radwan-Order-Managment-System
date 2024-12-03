@@ -3,8 +3,10 @@ package com.market.acm.Service;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Repository.StorageRepository;
 import com.market.acm.Utilities.ConnectionClass;
+import com.market.acm.Valdtion.Errors.SqlErrors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
@@ -14,6 +16,9 @@ import java.util.ArrayList;
 @Service
 public class SalesService {
     private Logger logger = LoggerFactory.getLogger(SQLException.class);
+
+    @Autowired
+    private SqlErrors sqlError = new SqlErrors();
 
     public Object initializingMarketSales(Connection connection, int market_id, ArrayList<Integer> sale_ids) {
         PreparedStatement preparedStatement = null;
@@ -28,7 +33,7 @@ public class SalesService {
             logger.error("Sales Service");
             logger.error("error in initializing Market Sales  {} : ", e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return sqlError.createDataErrors(e.getErrorCode(),"");
         }
         return sale_ids;
     }
@@ -54,7 +59,7 @@ public class SalesService {
         } catch (SQLException e) {
             logger.error("Sales Service");
             logger.error("error in initializing Sales  {} : ", e.getMessage());
-            return e;
+            return sqlError.createDataErrors(e.getErrorCode(),"");
         }
 
     }
@@ -80,7 +85,7 @@ public class SalesService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Sales Service");
             logger.error("error in initializing New Product Sales  {} : ", e.getMessage());
-            return e;
+            return sqlError.createDataErrors(e.getErrorCode(),"");
         }
         return sale_ids;
     }
@@ -99,7 +104,7 @@ public class SalesService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Sales Service");
             logger.error("error in initializing New Product Sales  {} : ", e.getMessage());
-            return e;
+            return sqlError.createDataErrors(e.getErrorCode(),"");
         }
         return true;
     }

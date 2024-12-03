@@ -3,6 +3,8 @@ package com.market.acm.Service;
 import com.market.acm.Model.DTO.OrderDto.MarketOrderDto;
 import com.market.acm.Model.Repository.OrderRepository;
 import com.market.acm.Utilities.ConnectionClass;
+import com.market.acm.Valdtion.Errors.SqlErrors;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
@@ -11,6 +13,8 @@ import java.sql.SQLException;
 
 @Service
 public class MarketOrders {
+    @Autowired
+    private SqlErrors sqlError = new SqlErrors();
 
     public Object createOrder(MarketOrderDto order) {
         Connection connection = ConnectionClass.getConnection();
