@@ -21,4 +21,12 @@ public class Admin extends Employee {
     public void setUsername(String username) {
         this.username = username;
     }
+
+    @Override
+    public String toString() {
+        return "Admin{" +
+                "username='" + username + '\'' +
+                ", pincode=" + pincode +
+                '}';
+    }
 }

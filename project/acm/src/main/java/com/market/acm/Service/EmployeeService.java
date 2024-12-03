@@ -107,22 +107,29 @@ public class EmployeeService {
                 response.setEmployee_name(resultSet.getString("name"));
                 response.setEmail(resultSet.getString("email"));
                 response.setRole(resultSet.getString("role"));
-                switch (response.getRole()) {
-                    case "Admin":
-                        break;
-                    case "Manager":
-                        break;
-                    default:
-                        return new Result().getLoginResponse(response);
-                }
+                if (response.getRole().equals("admin"))
+                    return new AdminService().adminLogin(response, connection);
+                else if (response.getRole().equals("manager"))
+                    return new ManagerService().mangerLogin(response, connection);
+                else
+                    return new Result().getLoginResponse(response);
+
             }
         } catch (SQLException e) {
             System.out.println(e.getMessage());
-            return new SqlErrors().createDataErrors(e.getErrorCode(), "unknown error");
+            return new SqlErrors().createDataErrors(e.getErrorCode(), loginDto.getEmail());
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
         return new Result().getLoginResponse(new Object());
+    }
+
+    public static void main(String[] args) {
+        EmployeeService employeeService = new EmployeeService();
+        LoginDto loginDto = new LoginDto();
+        loginDto.setEmail("Test1111121");
+        loginDto.setPassword("Test");
+        System.out.println(employeeService.empLogin(loginDto));
     }
 
 

@@ -32,4 +32,13 @@ public class Market_Manager extends Employee {
     public void setMarket_id(int market_id) {
         this.market_id = market_id;
     }
+
+    @Override
+    public String toString() {
+        return "Market_Manager{" +
+                "emp_id=" + emp_id +
+                ", pincode=" + pincode +
+                ", market_id=" + market_id +
+                '}';
+    }
 }

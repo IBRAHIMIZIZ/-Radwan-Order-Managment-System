@@ -61,6 +61,7 @@ public class MarketStorageService {
                 System.out.println("Adding Product ID: " + product.getProduct_id());
                 preparedStatement.setInt(1, product.getProduct_id());
                 preparedStatement.setInt(2, marketId);
+                preparedStatement.setFloat(3, product.getPrice());
                 preparedStatement.executeUpdate();
             }
             return true;

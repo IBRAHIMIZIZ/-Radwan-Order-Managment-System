@@ -1,9 +1,10 @@
 package com.market.acm.Service;
 
+import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Model.DTO.UserDto.ManagerReqDTO;
 import com.market.acm.Model.DTO.OrderDto.RequestOrder;
 import com.market.acm.Model.Entities.Market_Manager;
-import com.market.acm.Model.Mapper.ManagerReqToManager;
+import com.market.acm.Model.Mapper.MangerMapper;
 import com.market.acm.Model.Repository.ManagerRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 @Service
 public class ManagerService {
@@ -25,7 +27,7 @@ public class ManagerService {
     public Object addMarketManger(ManagerReqDTO manger) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
-        Market_Manager manager = new ManagerReqToManager().reqToAdmin(manger);
+        Market_Manager manager = new MangerMapper().reqToAdmin(manger);
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(ManagerRepository.addManager);
@@ -45,4 +47,23 @@ public class ManagerService {
     public Object requestProduct(RequestOrder order){
         return this.orderService.requestOrder(order);
     }
+    public Object mangerLogin(EmpLoginResponse response ,Connection connection){
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        Market_Manager manager = new MangerMapper().loginResponseToManager(response);
+        try {
+            preparedStatement = connection.prepareStatement("select * from market_manager where emp_id=?");
+            preparedStatement.setInt(1,response.getEmployee_id());
+            resultSet = preparedStatement.executeQuery();
+            if(resultSet.next()){
+                manager.setPincode(resultSet.getInt("pincode"));
+                manager.setMarket_id(resultSet.getInt("market_id"));
+            }
+        }catch (SQLException e ){
+            System.out.println(e.getMessage());
+            return this.sqlError.createDataErrors(e.getErrorCode(),"");
+        }
+        return manager;
+    }
+
 }
