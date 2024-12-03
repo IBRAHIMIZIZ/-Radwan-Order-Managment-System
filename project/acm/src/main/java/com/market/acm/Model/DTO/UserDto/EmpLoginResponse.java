@@ -1,6 +1,6 @@
 package com.market.acm.Model.DTO.UserDto;
 
-public class LoginResponse {
+public class EmpLoginResponse {
     private int employee_id;
 
     private String email;

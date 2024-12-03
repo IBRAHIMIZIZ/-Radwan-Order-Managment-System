@@ -3,6 +3,7 @@ package com.market.acm.Service;
 import com.market.acm.Model.DTO.OrderDto.ReviewedOrderDto;
 import com.market.acm.Model.DTO.UserDto.AdminReqDTO;
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
+import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Model.DTO.UserDto.ManagerReqDTO;
 import com.market.acm.Model.Entities.Admin;
 import com.market.acm.Model.Entities.Employee;
@@ -10,11 +11,10 @@ import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Model.Mapper.AdminReqToAdmin;
 import com.market.acm.Model.Repository.AdminRepository;
-import com.market.acm.Model.Repository.MarketRepository;
-import com.market.acm.Model.Repository.OrderRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
-import com.market.acm.Valdtion.Result;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,8 +23,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-
-import com.market.acm.Model.Repository.StorageRepository;
 
 @Service
 public class AdminService {
@@ -37,6 +35,8 @@ public class AdminService {
 
     @Autowired
     private SqlErrors sqlError = new SqlErrors();
+
+    private static Logger logger = LoggerFactory.getLogger(SQLException.class);
 
     public Object saveAdmin(AdminReqDTO adminReqDTO, EmployeeReqDTO employeeReqDTO) {
         Employee employee = (Employee) employeeService.saveEmployee(employeeReqDTO);
@@ -120,7 +120,7 @@ public class AdminService {
                 reviewedOrderDto.setQuantity(0);
                 new OrderService().insertReviewedOrder(connection, reviewedOrderDto);
                 connection.commit();
-            } catch (SQLException e ) {
+            } catch (SQLException e) {
                 System.out.println(e.getMessage());
                 ConnectionClass.rollbackConnection(connection);
                 return this.sqlError.createDataErrors(e.getErrorCode(), "");
@@ -128,6 +128,27 @@ public class AdminService {
 
         }
         return null;
+    }
+
+    public Object adminLogin(EmpLoginResponse response, Connection connection) {
+        AdminReqToAdmin adminReqToAdmin = new AdminReqToAdmin();
+        Admin admin = adminReqToAdmin.loginToAdmin(response);
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(AdminRepository.adminLogin);
+            preparedStatement.setInt(1, response.getEmployee_id());
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                admin.setUsername(resultSet.getString("username"));
+                admin.setPincode(resultSet.getInt("pincode"));
+            }
+            return admin;
+        } catch (SQLException e) {
+            logger.error("Admin Service");
+            logger.error("Error in login  {} : ", e.getMessage());
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        }
     }
 
 }

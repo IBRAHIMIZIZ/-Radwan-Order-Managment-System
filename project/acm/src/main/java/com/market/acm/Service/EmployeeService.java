@@ -2,7 +2,7 @@ package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
 import com.market.acm.Model.DTO.UserDto.LoginDto;
-import com.market.acm.Model.DTO.UserDto.LoginResponse;
+import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Model.Entities.Employee;
 import com.market.acm.Model.Mapper.EmployeeReqToEmployee;
 import com.market.acm.Utilities.ConnectionClass;
@@ -92,7 +92,7 @@ public class EmployeeService {
 
     public Object empLogin(LoginDto loginDto) {
         Connection connection = ConnectionClass.getConnection();
-        LoginResponse response = new LoginResponse();
+        EmpLoginResponse response = new EmpLoginResponse();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         //loginDto.setPassword(Hashing.hashPassword(loginDto.getPassword()));

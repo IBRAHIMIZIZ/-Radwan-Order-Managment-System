@@ -1,8 +1,7 @@
 package com.market.acm.Controller.AuthenticationController;
 
 import com.market.acm.Authentication.Authentication;
-import com.market.acm.Model.DTO.UserDto.LoginResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +16,7 @@ public class AuthenticationController {
     }
 
     @PostMapping(path = "/Dashboard")
-    public ResponseEntity<LoginResponse> checkAuthentication(@RequestBody LoginResponse loginResponse) {
+    public ResponseEntity<EmpLoginResponse> checkAuthentication(@RequestBody EmpLoginResponse loginResponse) {
         return this.authentication.AdminDashboard(loginResponse);
     }
 //    @PostMapping(path = "/Dashboard")

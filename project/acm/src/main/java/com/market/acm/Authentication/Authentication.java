@@ -1,7 +1,6 @@
 package com.market.acm.Authentication;
 
-import ch.qos.logback.core.model.Model;
-import com.market.acm.Model.DTO.UserDto.LoginResponse;
+import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
@@ -9,7 +8,7 @@ import org.springframework.web.servlet.ModelAndView;
 @Service
 public class Authentication {
 
-    public ResponseEntity<LoginResponse> AdminDashboard(LoginResponse response) {
+    public ResponseEntity<EmpLoginResponse> AdminDashboard(EmpLoginResponse response) {
         String role = "admin";
         System.out.println(response.getRole());
         if (role.equals(response.getRole()))
@@ -19,7 +18,7 @@ public class Authentication {
     }
 
 
-    public Object adminDashboard(LoginResponse response) {
+    public Object adminDashboard(EmpLoginResponse response) {
 
         System.out.println(response.getRole());
         if ("admin".equals(response.getRole())) {

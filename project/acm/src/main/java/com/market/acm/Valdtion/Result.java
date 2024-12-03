@@ -1,6 +1,6 @@
 package com.market.acm.Valdtion;
 
-import com.market.acm.Model.DTO.UserDto.LoginResponse;
+import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.sql.SQLException;
-import java.util.Set;
 
 @Service
 public class Result {
@@ -23,8 +22,8 @@ public class Result {
     }
 
     public ResponseEntity<Object> getLoginResponse(Object status) {
-        if (status instanceof LoginResponse) {
-            return ResponseEntity.ok().body((LoginResponse) status);
+        if (status instanceof EmpLoginResponse) {
+            return ResponseEntity.ok().body((EmpLoginResponse) status);
         } else if (status instanceof SQLException) {
             return ResponseEntity.internalServerError().build();
         } else
