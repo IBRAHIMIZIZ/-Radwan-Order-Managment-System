@@ -5,6 +5,7 @@ import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Mapper.MarketReqToMarket;
 import com.market.acm.Model.Repository.MarketRepository;
+import com.market.acm.Model.Repository.OrderRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import org.slf4j.Logger;
@@ -98,6 +99,28 @@ public class MarketService {
             return sqlError.createServerErrors(e.getErrorCode());
         }
         return ids;
+    }
+    public Object getMarketId(int orderId) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(OrderRepository.getMarketIdByOrderId);
+            preparedStatement.setInt(1, orderId);
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getInt("market_id");
+            }
+            connection.commit();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+        return 0;
     }
 
 }

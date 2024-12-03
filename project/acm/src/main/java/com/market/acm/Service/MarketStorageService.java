@@ -2,6 +2,7 @@ package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.MarketDto.SellProductReq;
 import com.market.acm.Model.Entities.Main_Storage;
+import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Model.Repository.StorageRepository;
 import com.market.acm.Utilities.ConnectionClass;
@@ -24,6 +25,7 @@ public class MarketStorageService {
 
     @Autowired
     private SqlErrors sqlErrors = new SqlErrors();
+
 
     public Object checkProductQuantity(SellProductReq data) {
         Connection connection = ConnectionClass.getConnection();
@@ -89,6 +91,23 @@ public class MarketStorageService {
             return e;
         }
 
+    }
+    public Object updateMarketStorage(Connection connection, Orders order) {
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection.prepareStatement(MarketRepository.updateMarketStorage);
+            preparedStatement.setInt(1, order.getQuantity());
+            preparedStatement.setInt(2, order.getProduct_id());
+            preparedStatement.setInt(3, order.getMarket().getMarket_id());
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement);
+        }
+        return null;
     }
 
 }

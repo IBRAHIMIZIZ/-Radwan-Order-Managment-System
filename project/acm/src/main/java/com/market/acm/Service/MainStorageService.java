@@ -2,6 +2,7 @@ package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.StorageDTO.MainStorageReqDto;
 import com.market.acm.Model.Entities.Main_Storage;
+import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Model.Repository.StorageRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
@@ -231,6 +232,22 @@ public class MainStorageService {
                 }
             }
         }
+    }
+    public Object updateMainStorage(Connection connection, Orders order) {
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection.prepareStatement(StorageRepository.subtractQuantity);
+            preparedStatement.setInt(1, order.getQuantity());
+            preparedStatement.setInt(2, order.getProduct_id());
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement);
+        }
+        return null;
     }
 
     public static void main(String[] args) {

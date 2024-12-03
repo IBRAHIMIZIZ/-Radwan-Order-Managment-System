@@ -71,7 +71,7 @@ public class AdminService {
         for (Orders order : orders) {
             if (order.getOrder_id() == orderId) {
                 Market market = new Market();
-                market.setMarket_id((int) getMarketId(orderId));
+                market.setMarket_id((int) new MarketService().getMarketId(orderId));
                 order.setMarket(market);
                 return order;
             }
@@ -79,57 +79,10 @@ public class AdminService {
         return null;
     }
 
-    public Object getAllOrders() {
-        ArrayList<Orders> orders = new ArrayList<>();
-        Connection connection = ConnectionClass.getConnection();
-        PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        try {
-            connection.setAutoCommit(false);
-            preparedStatement = connection.prepareStatement(OrderRepository.selectAllOrders);
-            resultSet = preparedStatement.executeQuery();
-            while (resultSet.next()) {
-                orders.add(new Orders(resultSet.getInt("order_id"),
-                        resultSet.getInt("product_id"),
-                        resultSet.getInt("quantity"),
-                        resultSet.getString("status")
-                ));
-            }
-            connection.commit();
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
-        }
-
-        return orders;
-    }
 
 
-    public Object getMarketId(int orderId) {
-        Connection connection = ConnectionClass.getConnection();
-        PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        try {
-            connection.setAutoCommit(false);
-            preparedStatement = connection.prepareStatement(OrderRepository.getMarketIdByOrderId);
-            preparedStatement.setInt(1, orderId);
-            resultSet = preparedStatement.executeQuery();
-            if (resultSet.next()) {
-                return resultSet.getInt("market_id");
-            }
-            connection.commit();
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
-        }
-        return 0;
-    }
+
+
 
     public Object reviewedOrder(int agree, Orders order, int quantity) {
         Connection connection = ConnectionClass.getConnection();
@@ -139,16 +92,16 @@ public class AdminService {
             if (MainStorageService.checkQuantity(order.getProduct_id(), quantity)) {
                 try {
                     connection.setAutoCommit(false);
-                    updateMarketStorage(connection, order);
-                    updateMainStorage(connection, order);
-                    updateOrderStatus(connection, order);
+                    new MarketStorageService().updateMarketStorage(connection, order);
+                    new MainStorageService().updateMainStorage(connection, order);
+                    new OrderService().updateOrderStatus(connection, order);
                     ReviewedOrderDto reviewedOrderDto = new ReviewedOrderDto();
                     reviewedOrderDto.setOrder_id(order.getOrder_id());
                     reviewedOrderDto.setMarket_id(order.getMarket().getMarket_id());
                     reviewedOrderDto.setProduct_id(order.getProduct_id());
                     reviewedOrderDto.setStatus(response);
                     reviewedOrderDto.setQuantity(quantity);
-                    insertReviewedOrder(connection, reviewedOrderDto);
+                    new OrderService().insertReviewedOrder(connection, reviewedOrderDto);
                     connection.commit();
                 } catch (SQLException e) {
                     System.out.println(e.getMessage());
@@ -161,86 +114,16 @@ public class AdminService {
                 return null; // Exceeded Quantity, Requested quantity is larger
             }
         } else {
-            updateOrderStatus(connection, order);
+            new OrderService().updateOrderStatus(connection, order);
             ReviewedOrderDto reviewedOrderDto = new ReviewedOrderDto();
             reviewedOrderDto.setOrder_id(order.getOrder_id());
             reviewedOrderDto.setMarket_id(order.getMarket().getMarket_id());
             reviewedOrderDto.setProduct_id(order.getProduct_id());
             reviewedOrderDto.setStatus(response);
             reviewedOrderDto.setQuantity(0);
-            insertReviewedOrder(connection, reviewedOrderDto);
+            new OrderService().insertReviewedOrder(connection, reviewedOrderDto);
         }
         return null;
     }
 
-    public Object updateMarketStorage(Connection connection, Orders order) {
-        PreparedStatement preparedStatement = null;
-        try {
-            preparedStatement = connection.prepareStatement(MarketRepository.updateMarketStorage);
-            preparedStatement.setInt(1, order.getQuantity());
-            preparedStatement.setInt(2, order.getProduct_id());
-            preparedStatement.setInt(3, order.getMarket().getMarket_id());
-            preparedStatement.executeUpdate();
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(null, preparedStatement);
-        }
-        return null;
-    }
-
-    public Object insertReviewedOrder(Connection connection, ReviewedOrderDto reviewedOrderDto) {
-        PreparedStatement preparedStatement = null;
-        try {
-            preparedStatement = connection.prepareStatement(OrderRepository.insertReviewedOrder);
-            preparedStatement.setInt(1, reviewedOrderDto.getOrder_id());
-            preparedStatement.setInt(2, reviewedOrderDto.getMarket_id());
-            preparedStatement.setInt(3, reviewedOrderDto.getProduct_id());
-            preparedStatement.setInt(4, reviewedOrderDto.getQuantity());
-            preparedStatement.setString(5, reviewedOrderDto.getStatus());
-            preparedStatement.executeUpdate();
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(null, preparedStatement);
-        }
-        return null;
-    }
-
-    public Object updateMainStorage(Connection connection, Orders order) {
-        PreparedStatement preparedStatement = null;
-        try {
-            preparedStatement = connection.prepareStatement(StorageRepository.subtractQuantity);
-            preparedStatement.setInt(1, order.getQuantity());
-            preparedStatement.setInt(2, order.getProduct_id());
-            preparedStatement.executeUpdate();
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(null, preparedStatement);
-        }
-        return null;
-    }
-
-    public Object updateOrderStatus(Connection connection, Orders order) {
-        PreparedStatement preparedStatement = null;
-        try {
-            preparedStatement = connection.prepareStatement(OrderRepository.updateOrderStatus);
-            preparedStatement.setInt(1, order.getOrder_id());
-            preparedStatement.executeUpdate();
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(null, preparedStatement);
-        }
-        return null;
-    }
 }

@@ -2,6 +2,8 @@ package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.OrderDto.MarketOrderDto;
 import com.market.acm.Model.DTO.OrderDto.RequestOrder;
+import com.market.acm.Model.DTO.OrderDto.ReviewedOrderDto;
+import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Model.Repository.OrderRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
@@ -9,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
+import java.util.ArrayList;
 
 @Service
 public class OrderService {
@@ -67,6 +70,67 @@ public class OrderService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
+    }
+    public Object insertReviewedOrder(Connection connection, ReviewedOrderDto reviewedOrderDto) {
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection.prepareStatement(OrderRepository.insertReviewedOrder);
+            preparedStatement.setInt(1, reviewedOrderDto.getOrder_id());
+            preparedStatement.setInt(2, reviewedOrderDto.getMarket_id());
+            preparedStatement.setInt(3, reviewedOrderDto.getProduct_id());
+            preparedStatement.setInt(4, reviewedOrderDto.getQuantity());
+            preparedStatement.setString(5, reviewedOrderDto.getStatus());
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement);
+        }
+        return null;
+    }
+    public Object updateOrderStatus(Connection connection, Orders order) {
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection.prepareStatement(OrderRepository.updateOrderStatus);
+            preparedStatement.setInt(1, order.getOrder_id());
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement);
+        }
+        return null;
+    }
+    public Object getAllOrders() {
+        ArrayList<Orders> orders = new ArrayList<>();
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(OrderRepository.selectAllOrders);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                orders.add(new Orders(resultSet.getInt("order_id"),
+                        resultSet.getInt("product_id"),
+                        resultSet.getInt("quantity"),
+                        resultSet.getString("status")
+                ));
+            }
+            connection.commit();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+
+        return orders;
     }
 
 
