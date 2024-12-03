@@ -79,11 +79,6 @@ public class AdminService {
         return null;
     }
 
-
-
-
-
-
     public Object reviewedOrder(int agree, Orders order, int quantity) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
@@ -114,14 +109,23 @@ public class AdminService {
                 return null; // Exceeded Quantity, Requested quantity is larger
             }
         } else {
-            new OrderService().updateOrderStatus(connection, order);
-            ReviewedOrderDto reviewedOrderDto = new ReviewedOrderDto();
-            reviewedOrderDto.setOrder_id(order.getOrder_id());
-            reviewedOrderDto.setMarket_id(order.getMarket().getMarket_id());
-            reviewedOrderDto.setProduct_id(order.getProduct_id());
-            reviewedOrderDto.setStatus(response);
-            reviewedOrderDto.setQuantity(0);
-            new OrderService().insertReviewedOrder(connection, reviewedOrderDto);
+            try {
+                connection.setAutoCommit(false);
+                new OrderService().updateOrderStatus(connection, order);
+                ReviewedOrderDto reviewedOrderDto = new ReviewedOrderDto();
+                reviewedOrderDto.setOrder_id(order.getOrder_id());
+                reviewedOrderDto.setMarket_id(order.getMarket().getMarket_id());
+                reviewedOrderDto.setProduct_id(order.getProduct_id());
+                reviewedOrderDto.setStatus(response);
+                reviewedOrderDto.setQuantity(0);
+                new OrderService().insertReviewedOrder(connection, reviewedOrderDto);
+                connection.commit();
+            } catch (SQLException e ) {
+                System.out.println(e.getMessage());
+                ConnectionClass.rollbackConnection(connection);
+                return this.sqlError.createDataErrors(e.getErrorCode(), "");
+            }
+
         }
         return null;
     }
