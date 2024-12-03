@@ -13,6 +13,7 @@ import com.market.acm.Model.Mapper.AdminReqToAdmin;
 import com.market.acm.Model.Repository.AdminRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
+import com.market.acm.Valdtion.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,9 @@ public class AdminService {
 
     @Autowired
     private SqlErrors sqlError = new SqlErrors();
+
+    @Autowired
+    private Result result = new Result();
 
     private static Logger logger = LoggerFactory.getLogger(SQLException.class);
 
@@ -143,7 +147,7 @@ public class AdminService {
                 admin.setUsername(resultSet.getString("username"));
                 admin.setPincode(resultSet.getInt("pincode"));
             }
-            return admin;
+            return this.result.getLoginResponse(admin);
         } catch (SQLException e) {
             logger.error("Admin Service");
             logger.error("Error in login  {} : ", e.getMessage());

@@ -8,6 +8,7 @@ import com.market.acm.Model.Mapper.EmployeeReqToEmployee;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Model.Repository.EmployeeRepository;
 import com.market.acm.Utilities.Hashing;
+import com.market.acm.Utilities.PasswordGenerator;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,18 +23,25 @@ public class EmployeeService {
     @Autowired
     private SqlErrors sqlError = new SqlErrors();
 
+    @Autowired
+    private Result result = new Result();
+
     public Object saveEmployee(EmployeeReqDTO employeeReqDTO) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         EmployeeReqToEmployee employeeReqToEmp = new EmployeeReqToEmployee();
         Employee employee = employeeReqToEmp.DtoReqToUser(employeeReqDTO);
+        String password = PasswordGenerator.generatePassword();
+        String email = employeeReqDTO.getName() + "@acm.edu.jo" ;
+        employee.setPassword(password);
+        employee.setEmail(email);
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(EmployeeRepository.insertEmployee, Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setString(1, employeeReqDTO.getName());
-            preparedStatement.setString(2, employeeReqDTO.getEmail());
-            preparedStatement.setString(3, Hashing.hashPassword(employeeReqDTO.getPassword()));
+            preparedStatement.setString(2, employee.getEmail());
+            preparedStatement.setString(3, Hashing.hashPassword(password));
             preparedStatement.setString(4, employeeReqDTO.getRole());
             preparedStatement.executeUpdate();
             resultSet = preparedStatement.getGeneratedKeys();
@@ -43,7 +51,7 @@ public class EmployeeService {
             connection.commit();
         } catch (SQLException exception) {
             ConnectionClass.rollbackConnection(connection);
-            return new Result().saveUserResponse(employee.getEmail());
+            return this.result.saveUserResponse(employee.getEmail());
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -95,7 +103,7 @@ public class EmployeeService {
         EmpLoginResponse response = new EmpLoginResponse();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
-        //loginDto.setPassword(Hashing.hashPassword(loginDto.getPassword()));
+        loginDto.setPassword(Hashing.hashPassword(loginDto.getPassword()));
         try {
             preparedStatement = connection.prepareStatement(EmployeeRepository.logIn);
             preparedStatement.setString(1, loginDto.getEmail());
@@ -121,15 +129,16 @@ public class EmployeeService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
-        return new Result().getLoginResponse(new Object());
+        return this.result.getLoginResponse(new Object());
     }
 
     public static void main(String[] args) {
         EmployeeService employeeService = new EmployeeService();
-        LoginDto loginDto = new LoginDto();
-        loginDto.setEmail("Test1111121");
-        loginDto.setPassword("Test");
-        System.out.println(employeeService.empLogin(loginDto));
+        EmployeeReqDTO e = new EmployeeReqDTO();
+        e.setRole("employee");
+        e.setName("Ibraheem tayem");
+        System.out.println(employeeService.saveEmployee(e));
+
     }
 
 

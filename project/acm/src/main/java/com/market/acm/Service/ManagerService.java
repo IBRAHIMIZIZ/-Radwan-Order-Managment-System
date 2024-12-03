@@ -8,6 +8,7 @@ import com.market.acm.Model.Mapper.MangerMapper;
 import com.market.acm.Model.Repository.ManagerRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
+import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,9 @@ public class ManagerService {
 
     @Autowired
     private OrderService orderService = new OrderService();
+
+    @Autowired
+    private Result result = new Result();
 
     public Object addMarketManger(ManagerReqDTO manger) {
         Connection connection = ConnectionClass.getConnection();
@@ -59,11 +63,12 @@ public class ManagerService {
                 manager.setPincode(resultSet.getInt("pincode"));
                 manager.setMarket_id(resultSet.getInt("market_id"));
             }
+            return this.result.getLoginResponse(manager);
         }catch (SQLException e ){
             System.out.println(e.getMessage());
             return this.sqlError.createDataErrors(e.getErrorCode(),"");
         }
-        return manager;
+
     }
 
 }

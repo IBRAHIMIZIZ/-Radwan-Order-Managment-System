@@ -1,6 +1,8 @@
 package com.market.acm.Valdtion;
 
 import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
+import com.market.acm.Model.Entities.Admin;
+import com.market.acm.Model.Entities.Market_Manager;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,32 +13,15 @@ import java.sql.SQLException;
 
 @Service
 public class Result {
-
-    @Autowired
-    private SqlErrors errors = new SqlErrors();
-
     public ResponseEntity<String> saveUserResponse(String email) {
-
         return ResponseEntity.badRequest().body(email + " Email already used");
-
     }
 
     public ResponseEntity<Object> getLoginResponse(Object status) {
-        if (status instanceof EmpLoginResponse) {
-            return ResponseEntity.ok().body((EmpLoginResponse) status);
-        } else if (status instanceof SQLException) {
-            return ResponseEntity.internalServerError().build();
-        } else
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-    }
-
-    public Object saveMarketResponse(Object status) {
-
-        if (status instanceof SQLException)
-            return null;
+        if (status instanceof EmpLoginResponse || status instanceof Market_Manager || status instanceof Admin)
+            return ResponseEntity.ok().body(status);
         else
-            return status;
-
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
 //    public Object createDataErrors(SQLException exception, String data) {
