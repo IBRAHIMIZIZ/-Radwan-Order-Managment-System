@@ -40,9 +40,10 @@ public class EmployeeService {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(EmployeeRepository.insertEmployee, Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setString(1, employeeReqDTO.getName());
-            preparedStatement.setString(2, employee.getEmail());
-            preparedStatement.setString(3, Hashing.hashPassword(password));
-            preparedStatement.setString(4, employeeReqDTO.getRole());
+            preparedStatement.setString(2, "2003-03-07");
+            preparedStatement.setString(3, employee.getEmail());
+            preparedStatement.setString(4, Hashing.hashPassword(password));
+            preparedStatement.setString(5, employeeReqDTO.getRole());
             preparedStatement.executeUpdate();
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
@@ -51,6 +52,7 @@ public class EmployeeService {
             connection.commit();
         } catch (SQLException exception) {
             ConnectionClass.rollbackConnection(connection);
+            System.out.println(exception.getMessage());
             return this.result.saveUserResponse(employee.getEmail());
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
@@ -110,7 +112,6 @@ public class EmployeeService {
             preparedStatement.setString(2, loginDto.getPassword());
             resultSet = preparedStatement.executeQuery();
             if (resultSet.next()) {
-
                 response.setEmployee_id(resultSet.getInt("employee_id"));
                 response.setEmployee_name(resultSet.getString("name"));
                 response.setEmail(resultSet.getString("email"));
@@ -136,7 +137,7 @@ public class EmployeeService {
         EmployeeService employeeService = new EmployeeService();
         EmployeeReqDTO e = new EmployeeReqDTO();
         e.setRole("employee");
-        e.setName("Ibraheem tayem");
+        e.setName("Ib");
         System.out.println(employeeService.saveEmployee(e));
 
     }
