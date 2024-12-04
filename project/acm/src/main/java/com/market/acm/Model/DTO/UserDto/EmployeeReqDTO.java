@@ -5,6 +5,18 @@ public class EmployeeReqDTO {
 
     private String role;
 
+    private String birthday;
+
+    private float salary;
+
+    public String getBirthday() {
+        return birthday;
+    }
+
+    public void setBirthday(String birthday) {
+        this.birthday = birthday;
+    }
+
     public String getName() {
         return name;
     }
@@ -19,5 +31,13 @@ public class EmployeeReqDTO {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public float getSalary() {
+        return salary;
+    }
+
+    public void setSalary(float salary) {
+        this.salary = salary;
     }
 }

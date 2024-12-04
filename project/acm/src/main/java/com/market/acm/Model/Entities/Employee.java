@@ -5,9 +5,19 @@ public class Employee {
     private int employee_id;
     private String name;
     private String email;
+    private String birthdate;
     private String password;
     private String role;
 
+    private Salary salary;
+
+    public Salary getSalary() {
+        return salary;
+    }
+
+    public void setSalary(Salary salary) {
+        this.salary = salary;
+    }
 
     public int getEmployee_id() {
         return employee_id;
@@ -49,12 +59,21 @@ public class Employee {
         this.role = role;
     }
 
+    public String getBirthdate() {
+        return birthdate;
+    }
+
+    public void setBirthdate(String birthdate) {
+        this.birthdate = birthdate;
+    }
+
     @Override
     public String toString() {
         return "Employee{" +
                 "employee_id=" + employee_id +
                 ", name='" + name + '\'' +
                 ", email='" + email + '\'' +
+                ", birthdate='" + birthdate + '\'' +
                 ", password='" + password + '\'' +
                 ", role='" + role + '\'' +
                 '}';

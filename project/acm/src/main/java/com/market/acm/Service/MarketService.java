@@ -96,7 +96,7 @@ public class MarketService {
             }
         }catch (SQLException e){
             logger.error("Error in get all markets ids {} : ",e.getMessage());
-            return sqlError.createServerErrors(e.getErrorCode());
+            return this.sqlError.createServerErrors(e.getErrorCode());
         }
         return ids;
     }

@@ -8,6 +8,7 @@ public class EmployeeReqToEmployee {
         Employee employee = new Employee();
         employee.setName(request.getName());
         employee.setRole(request.getRole());
+        employee.setBirthdate(request.getBirthday());
         return employee;
     }
 }

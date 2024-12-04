@@ -1,9 +1,11 @@
 package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
+import com.market.acm.Model.DTO.UserDto.ForGetPassword;
 import com.market.acm.Model.DTO.UserDto.LoginDto;
 import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Model.Entities.Employee;
+import com.market.acm.Model.Entities.Salary;
 import com.market.acm.Model.Mapper.EmployeeReqToEmployee;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Model.Repository.EmployeeRepository;
@@ -13,9 +15,11 @@ import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.Errors;
 
 import java.sql.Connection;
 import java.sql.*;
+import java.time.LocalDate;
 
 @Service
 public class EmployeeService {
@@ -30,32 +34,63 @@ public class EmployeeService {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
+        LocalDate currentDate = LocalDate.now();
+        String email = currentDate.toString().replace("-", "");
         EmployeeReqToEmployee employeeReqToEmp = new EmployeeReqToEmployee();
         Employee employee = employeeReqToEmp.DtoReqToUser(employeeReqDTO);
         String password = PasswordGenerator.generatePassword();
-        String email = employeeReqDTO.getName() + "@acm.system.jo" ;
         employee.setPassword(password);
         employee.setEmail(email);
+        Object status = new Object();
+        salaryService salaryService = new salaryService();
+        Salary salary = new Salary();
+        salary.setTotalSalary(employeeReqDTO.getSalary());
+        salary.setSalary(employeeReqDTO.getSalary());
+        employee.setSalary(salary);
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(EmployeeRepository.insertEmployee, Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setString(1, employeeReqDTO.getName());
-            preparedStatement.setString(2, "2003-03-07");
-            preparedStatement.setString(3, employee.getEmail());
+            preparedStatement.setString(2, employeeReqDTO.getBirthday());
+            preparedStatement.setString(3, "");
             preparedStatement.setString(4, Hashing.hashPassword(password));
             preparedStatement.setString(5, employeeReqDTO.getRole());
             preparedStatement.executeUpdate();
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 employee.setEmployee_id(resultSet.getInt(1));
+                email = employee.getEmail() + resultSet.getInt(1) + "@market.acm.org";
+                employee.setEmail(email);
+                status = setEmail(connection, employee);
+                if (status instanceof Employee) {
+                    status = salaryService.initializingSalary(employee,connection);
+                    connection.commit();
+                }
+                   connection.commit();
+                return status;
             }
-            connection.commit();
+
         } catch (SQLException exception) {
             ConnectionClass.rollbackConnection(connection);
             System.out.println(exception.getMessage());
             return this.result.saveUserResponse(employee.getEmail());
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+        return null;
+    }
+
+    public Object setEmail(Connection connection, Employee employee) {
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection.prepareStatement("update employee set email=? where employee_id = ?");
+            preparedStatement.setString(1, employee.getEmail());
+            preparedStatement.setInt(2, employee.getEmployee_id());
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         }
         return employee;
     }
@@ -77,12 +112,39 @@ public class EmployeeService {
         return null;
     }
 
+    public Object forGetPassword(ForGetPassword data) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        String password = PasswordGenerator.generatePassword();
+        data.setNewPassword(password);
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement("update employee set password=? where email = ? and birthday = ? ");
+            preparedStatement.setString(1, Hashing.hashPassword(password));
+            preparedStatement.setString(2, data.getEmail());
+            preparedStatement.setString(3, data.getBirthday());
+            int status = preparedStatement.executeUpdate();
+            connection.commit();
+            if (status == 0)
+                return this.sqlError.createDataErrors(new SQLException().getErrorCode(), data.getBirthday() + " or " + data.getEmail() + " not found ");
+            else
+                return data;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            return this.sqlError.createDataErrors(e.getErrorCode(), data.getBirthday() + " or " + data.getEmail() + " not found ");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement);
+        }
+
+    }
+
     public Object getEmployee(Integer employee_id) {
         Employee employee = new Employee();
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         try {
+
             preparedStatement = connection.prepareStatement(EmployeeRepository.getEmployeeById);
             preparedStatement.setInt(1, employee_id);
             resultSet = preparedStatement.executeQuery();
@@ -122,7 +184,6 @@ public class EmployeeService {
                     return new ManagerService().mangerLogin(response, connection);
                 else
                     return new Result().getLoginResponse(response);
-
             }
         } catch (SQLException e) {
             System.out.println(e.getMessage());
@@ -135,11 +196,12 @@ public class EmployeeService {
 
     public static void main(String[] args) {
         EmployeeService employeeService = new EmployeeService();
-        EmployeeReqDTO e = new EmployeeReqDTO();
-        e.setRole("employee");
-        e.setName("Ib");
-        System.out.println(employeeService.saveEmployee(e));
-
+        EmployeeReqDTO employeeReqDTO = new EmployeeReqDTO();
+        employeeReqDTO.setRole("manager");
+        employeeReqDTO.setBirthday(LocalDate.now().toString());
+        employeeReqDTO.setName("ibraheem tayem");
+        employeeReqDTO.setSalary(280);
+        System.out.println(employeeService.saveEmployee(employeeReqDTO));
     }
 
 
