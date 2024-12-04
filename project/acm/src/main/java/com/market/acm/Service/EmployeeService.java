@@ -33,7 +33,7 @@ public class EmployeeService {
         EmployeeReqToEmployee employeeReqToEmp = new EmployeeReqToEmployee();
         Employee employee = employeeReqToEmp.DtoReqToUser(employeeReqDTO);
         String password = PasswordGenerator.generatePassword();
-        String email = employeeReqDTO.getName() + "@acm.edu.jo" ;
+        String email = employeeReqDTO.getName() + "@acm.system.jo" ;
         employee.setPassword(password);
         employee.setEmail(email);
         try {
