@@ -52,7 +52,7 @@ public class salaryService {
             if (status == 1)
                 return bonus;
             else
-                return null;
+                return this.sqlErrors.createDataErrors(1,"");
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
