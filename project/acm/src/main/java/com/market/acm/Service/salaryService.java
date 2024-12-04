@@ -77,7 +77,7 @@ public class salaryService {
             if (status == 1)
                 return deduction;
             else
-                return null;
+                return this.sqlErrors.createDataErrors(1,"");
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
@@ -97,7 +97,7 @@ public class salaryService {
             if (preparedStatement.executeUpdate() == 1)
                 return salary;
             else
-                return null;
+                return this.sqlErrors.createDataErrors(1,"");
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
