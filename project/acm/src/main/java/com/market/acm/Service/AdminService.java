@@ -91,7 +91,7 @@ public class AdminService {
             if (MainStorageService.checkQuantity(order.getProduct_id(), quantity)) {
                 try {
                     connection.setAutoCommit(false);
-                    new MarketStorageService().updateMarketStorage(connection, order);
+                    new MarketStorageService().increaseMarketStorage(connection, order);
                     new MainStorageService().updateMainStorage(connection, order);
                     new OrderService().updateOrderStatus(connection, order);
                     ReviewedOrderDto reviewedOrderDto = new ReviewedOrderDto();

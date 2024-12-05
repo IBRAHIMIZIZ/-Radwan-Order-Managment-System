@@ -59,7 +59,7 @@ public class EmployeeService {
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 employee.setEmployee_id(resultSet.getInt(1));
-                email = employee.getEmail() + resultSet.getInt(1) + "@market.acm.org";
+                email = employee.getEmail() + resultSet.getInt(1) + "@phu.acm.org";
                 employee.setEmail(email);
                 status = setEmail(connection, employee);
                 if (status instanceof Employee) {

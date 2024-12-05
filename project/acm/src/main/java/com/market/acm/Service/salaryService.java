@@ -1,5 +1,6 @@
 package com.market.acm.Service;
 
+import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
 import com.market.acm.Model.Entities.Employee;
 import com.market.acm.Model.Entities.Salary;
@@ -110,5 +111,11 @@ public class salaryService {
     public static void main(String[] args) {
         salaryService salaryService = new salaryService();
         System.out.println(salaryService.updateSalary(83, 1000));
+        MarketService marketService = new MarketService();
+        SalesReq salesReq = new SalesReq();
+        salesReq.setMarketId(74);
+        salesReq.setProductName("s24");
+        salesReq.setQuantity(5);
+        System.out.println(marketService.sell(salesReq)); // 15  7.57
     }
 }

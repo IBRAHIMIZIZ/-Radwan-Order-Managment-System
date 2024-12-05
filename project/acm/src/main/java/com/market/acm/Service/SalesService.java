@@ -1,6 +1,8 @@
 package com.market.acm.Service;
 
+import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.Entities.Main_Storage;
+import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Model.Repository.StorageRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
@@ -107,6 +109,46 @@ public class SalesService {
             return sqlError.createDataErrors(e.getErrorCode(),"");
         }
         return true;
+    }
+    public Object getSaleId(Connection connection, SalesReq salesReqDto) {
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(MarketRepository.getSaleIdByMarketIdAndProductName);
+            preparedStatement.setInt(1, salesReqDto.getMarketId());
+            preparedStatement.setString(2, salesReqDto.getProductName());
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getInt("sale_id");
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement, resultSet);
+        }
+        return this.sqlError.createDataErrors(0, "");
+    }
+
+    public Object updateSales(Connection connection, SalesReq salesReqDto) {
+        PreparedStatement preparedStatement = null;
+        try {
+            preparedStatement = connection.prepareStatement(StorageRepository.updateProductSale);
+            preparedStatement.setInt(1, salesReqDto.getQuantity());
+            preparedStatement.setInt(2, salesReqDto.getQuantity());
+            preparedStatement.setFloat(3, salesReqDto.getPrice());
+            preparedStatement.setInt(4, salesReqDto.getSaleId());
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement);
+        }
+        return salesReqDto;
+
     }
 
 

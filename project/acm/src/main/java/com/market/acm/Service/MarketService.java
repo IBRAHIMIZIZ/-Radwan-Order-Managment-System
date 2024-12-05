@@ -1,6 +1,7 @@
 package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
+import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Mapper.MarketReqToMarket;
@@ -121,6 +122,56 @@ public class MarketService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
         return 0;
+    }
+    public Object sell(SalesReq salesReqDto) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        MarketStorageService marketStorageService = new MarketStorageService();
+        SalesService salesService = new SalesService();
+        MainStorageService mainStorageService = new MainStorageService();
+        Object status = new Object();
+        try {
+            connection.setAutoCommit(false);
+            status = marketStorageService.getProductId(connection, salesReqDto);
+            if (status instanceof Integer) {
+                salesReqDto.setProductId((int) status);
+            } else {
+                return status;
+            }
+            status = marketStorageService.checkProductQuantity(connection, salesReqDto);
+            if (status instanceof Boolean) {
+                boolean temp = (boolean) status;
+                if (!temp) {
+                    return sqlError.createDataErrors(0, ""); // Unavailable quantity
+                }
+            } else {
+                return status;
+            }
+            status = salesService.getSaleId(connection, salesReqDto);
+            if (status instanceof Integer) {
+                salesReqDto.setSaleId((int) status);
+            } else {
+                return status;
+            }
+            status = mainStorageService.getPrice(connection, salesReqDto);
+            if (status instanceof Float) {
+                salesReqDto.setPrice((float) status);
+            } else {
+                return status;
+            }
+            marketStorageService.decreaseMarketStorage(connection, salesReqDto);
+            salesService.updateSales(connection, salesReqDto);
+            connection.commit();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+        return salesReqDto;
+
     }
 
 }

@@ -1,5 +1,6 @@
 package com.market.acm.Service;
 
+import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.DTO.StorageDTO.MainStorageReqDto;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Orders;
@@ -248,6 +249,26 @@ public class MainStorageService {
             ConnectionClass.closeConnection(null, preparedStatement);
         }
         return null;
+    }
+    public Object getPrice(Connection connection, SalesReq salesReqDto) {
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(StorageRepository.getPrice);
+            preparedStatement.setInt(1, salesReqDto.getProductId());
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getFloat("price");
+            }
+        } catch (SQLException e) {
+            logger.error("Main Storage Service");
+            logger.error("Error in get Price  {} : ", e.getMessage());
+            return e;
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement, resultSet);
+        }
+
+        return salesReqDto;
     }
 
     public static void main(String[] args) {

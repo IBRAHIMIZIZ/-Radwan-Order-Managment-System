@@ -16,4 +16,6 @@ public class StorageRepository {
     public static final String initializingNewProduct = "insert into market_storage values(null,?,?,0,?)";
     public static final String initializingNewProductSales = "insert into sales values(null,?,?,?,?,0,0)";
     public static final String initializingNewProductMarketSales = "insert into market_sales values(?,?)";
+    public static final String updateProductSale= "UPDATE sales SET quantity = quantity + ?, total = total + (? * ?) WHERE sale_id = ?";
+
 }

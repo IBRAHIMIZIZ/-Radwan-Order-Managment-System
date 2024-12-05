@@ -1,11 +1,41 @@
 package com.market.acm.Model.DTO.SalesDto;
 
 public class SalesReq {
-    private int market_id ;
+    private int saleId;
 
-    private int quantity ;
+    private int marketId;
 
-    private float price ;
+    private int quantity;
+
+    private float price;
+
+    private String productName;
+
+    private int productId;
+
+    public int getProductId() {
+        return productId;
+    }
+
+    public void setProductId(int productId) {
+        this.productId = productId;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public int getSaleId() {
+        return saleId;
+    }
+
+    public void setSaleId(int saleId) {
+        this.saleId = saleId;
+    }
 
     public float getPrice() {
         return price;
@@ -23,11 +53,23 @@ public class SalesReq {
         this.quantity = quantity;
     }
 
-    public int getMarket_id() {
-        return market_id;
+    public int getMarketId() {
+        return marketId;
     }
 
-    public void setMarket_id(int market_id) {
-        this.market_id = market_id;
+    public void setMarketId(int marketId) {
+        this.marketId = marketId;
+    }
+
+    @Override
+    public String toString() {
+        return "SalesReq{" +
+                "saleId=" + saleId +
+                ", marketId=" + marketId +
+                ", quantity=" + quantity +
+                ", price=" + price +
+                ", productName='" + productName + '\'' +
+                ", productId=" + productId +
+                '}';
     }
 }
