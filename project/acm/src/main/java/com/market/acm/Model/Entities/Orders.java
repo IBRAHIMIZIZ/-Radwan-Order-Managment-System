@@ -15,6 +15,18 @@ public class Orders {
         this.status = status;
     }
 
+    public Orders(int order_id, int product_id, int quantity, String status, Market market) {
+        this.order_id = order_id;
+        this.product_id = product_id;
+        this.quantity = quantity;
+        this.status = status;
+        this.market = market;
+    }
+
+    public Orders() {
+
+    }
+
     public Market getMarket() {
         return market;
     }
