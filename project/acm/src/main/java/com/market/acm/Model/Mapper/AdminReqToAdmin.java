@@ -7,13 +7,9 @@ import com.market.acm.Model.Entities.Employee;
 
 public class AdminReqToAdmin {
 
-    public Admin reqToAdmin(AdminReqDTO reqDTO, Employee employee) { // this mapper need an employee and admin dto to create an admin
+    public Admin reqToAdmin(AdminReqDTO reqDTO) { // this mapper need an employee and admin dto to create an admin
         Admin admin = new Admin();
-        admin.setEmployee_id(employee.getEmployee_id());
-        admin.setEmail(employee.getEmail());
-        admin.setPassword(employee.getPassword());
-        admin.setName(employee.getName());
-        admin.setRole(employee.getRole());
+        admin.setEmployee_id(reqDTO.getId());
         admin.setPincode(reqDTO.getPincode());
         admin.setUsername(reqDTO.getUsername());
         return admin;
@@ -22,7 +18,7 @@ public class AdminReqToAdmin {
         Admin admin = new Admin();
         admin.setEmployee_id(loginResponse.getEmployee_id());
         admin.setEmail(loginResponse.getEmail());
-        admin.setName(loginResponse.getEmployee_name());
+        admin.setEmployee_name(loginResponse.getEmployee_name());
         admin.setRole(loginResponse.getRole());
         return admin;
     }

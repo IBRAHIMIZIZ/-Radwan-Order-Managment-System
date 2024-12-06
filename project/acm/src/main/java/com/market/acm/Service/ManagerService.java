@@ -46,7 +46,7 @@ public class ManagerService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
-        return null;
+        return this.result.result(manager);
     }
     public Object requestProduct(RequestOrder order){
         return this.orderService.requestOrder(order);

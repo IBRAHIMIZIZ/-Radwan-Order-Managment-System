@@ -17,6 +17,7 @@ import com.market.acm.Valdtion.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
@@ -42,9 +43,8 @@ public class AdminService {
 
     private static Logger logger = LoggerFactory.getLogger(SQLException.class);
 
-    public Object saveAdmin(AdminReqDTO adminReqDTO, EmployeeReqDTO employeeReqDTO) {
-        Employee employee = (Employee) employeeService.saveEmployee(employeeReqDTO);
-        Admin admin = new AdminReqToAdmin().reqToAdmin(adminReqDTO, employee);
+    public Object saveAdmin(AdminReqDTO adminReqDTO) {
+        Admin admin = new AdminReqToAdmin().reqToAdmin(adminReqDTO);
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         try {
@@ -63,12 +63,43 @@ public class AdminService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
+        return ResponseEntity.ok().body(admin);
+    }
 
-        return null;
+    public Object adminLogin(EmpLoginResponse response, Connection connection) {
+        AdminReqToAdmin adminReqToAdmin = new AdminReqToAdmin();
+        Admin admin = adminReqToAdmin.loginToAdmin(response);
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(AdminRepository.adminLogin);
+            preparedStatement.setInt(1, response.getEmployee_id());
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                admin.setUsername(resultSet.getString("username"));
+                admin.setPincode(resultSet.getInt("pincode"));
+                return this.result.result(admin);
+            } else{
+                return ResponseEntity.status(202).body(admin);
+            }
+
+
+        } catch (SQLException e) {
+            logger.error("Admin Service");
+            logger.error("Error in login  {} : ", e.getMessage());
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+
     }
 
     public Object addManger(ManagerReqDTO manger) {
         return this.managerService.addMarketManger(manger);
+    }
+
+    public Object saveUser(EmployeeReqDTO emp) {
+        return this.employeeService.saveEmployee(emp);
     }
 
     public Object validateOrder(ArrayList<Orders> orders, int orderId) {
@@ -134,25 +165,5 @@ public class AdminService {
         return null;
     }
 
-    public Object adminLogin(EmpLoginResponse response, Connection connection) {
-        AdminReqToAdmin adminReqToAdmin = new AdminReqToAdmin();
-        Admin admin = adminReqToAdmin.loginToAdmin(response);
-        PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        try {
-            preparedStatement = connection.prepareStatement(AdminRepository.adminLogin);
-            preparedStatement.setInt(1, response.getEmployee_id());
-            resultSet = preparedStatement.executeQuery();
-            while (resultSet.next()) {
-                admin.setUsername(resultSet.getString("username"));
-                admin.setPincode(resultSet.getInt("pincode"));
-            }
-            return this.result.getLoginResponse(admin);
-        } catch (SQLException e) {
-            logger.error("Admin Service");
-            logger.error("Error in login  {} : ", e.getMessage());
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        }
-    }
 
 }

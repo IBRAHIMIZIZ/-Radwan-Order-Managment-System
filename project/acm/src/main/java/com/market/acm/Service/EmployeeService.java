@@ -15,7 +15,6 @@ import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.Errors;
 
 import java.sql.Connection;
 import java.sql.*;
@@ -50,12 +49,13 @@ public class EmployeeService {
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(EmployeeRepository.insertEmployee, Statement.RETURN_GENERATED_KEYS);
-            preparedStatement.setString(1, employeeReqDTO.getName());
+            preparedStatement.setString(1, employeeReqDTO.getEmployee_name());
             preparedStatement.setString(2, employeeReqDTO.getBirthday());
             preparedStatement.setString(3, "");
             preparedStatement.setString(4, Hashing.hashPassword(password));
             preparedStatement.setString(5, employeeReqDTO.getRole());
             preparedStatement.executeUpdate();
+            System.out.println(employee.getBirthday());
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 employee.setEmployee_id(resultSet.getInt(1));
@@ -77,7 +77,7 @@ public class EmployeeService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
-        return null;
+        return this.result.result(employee);
     }
 
     public Object setEmail(Connection connection, Employee employee) {
@@ -150,7 +150,7 @@ public class EmployeeService {
             resultSet = preparedStatement.executeQuery();
             if (resultSet.next()) {
                 employee.setEmployee_id(resultSet.getInt(1));
-                employee.setName(resultSet.getString(2));
+                employee.setEmployee_name(resultSet.getString(2));
                 employee.setEmail(resultSet.getString(3));
             }
         } catch (SQLException e) {
@@ -197,11 +197,11 @@ public class EmployeeService {
     public static void main(String[] args) {
         EmployeeService employeeService = new EmployeeService();
         EmployeeReqDTO employeeReqDTO = new EmployeeReqDTO();
-        employeeReqDTO.setRole("manager");
+        employeeReqDTO.setRole("admin");
         employeeReqDTO.setBirthday(LocalDate.now().toString());
-        employeeReqDTO.setName("ibraheem tayem");
+        employeeReqDTO.setEmployee_name("ibraheem tayem");
         employeeReqDTO.setSalary(280);
-        System.out.println(employeeService.saveEmployee(employeeReqDTO));
+        System.out.println(employeeService.saveEmployee(employeeReqDTO)); //2024120598@phu.acm.org ACM@re$pONdCHARger!N
     }
 
 

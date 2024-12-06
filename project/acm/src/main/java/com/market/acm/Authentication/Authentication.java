@@ -10,24 +10,26 @@ public class Authentication {
 
     public ResponseEntity<EmpLoginResponse> AdminDashboard(EmpLoginResponse response) {
         String role = "admin";
-        System.out.println(response.getRole());
         if (role.equals(response.getRole()))
             return ResponseEntity.ok().body(response);
         else
             return ResponseEntity.notFound().build();
     }
 
-
-    public Object adminDashboard(EmpLoginResponse response) {
-
-        System.out.println(response.getRole());
-        if ("admin".equals(response.getRole())) {
-            return new ModelAndView("redirect:../admin/dashboard"); // Redirect to Admin Dashboard
-        } else {
-            return new ModelAndView("redirect:/404"); // Redirect to Error page
-        }
+    public ResponseEntity<EmpLoginResponse> employeePage(EmpLoginResponse response) {
+        String role = "employee";
+        if (role.equals(response.getRole()))
+            return ResponseEntity.ok().body(response);
+        else
+            return ResponseEntity.notFound().build();// //ACM@Y3TUNwounDcopEgr
     }
-
+    public ResponseEntity<EmpLoginResponse> managerPage(EmpLoginResponse response) {
+        String role = "manager";
+        if (role.equals(response.getRole()))
+            return ResponseEntity.ok().body(response);
+        else
+            return ResponseEntity.notFound().build();// //ACM@Y3TUNwounDcopEgr
+    }
 
 
 }

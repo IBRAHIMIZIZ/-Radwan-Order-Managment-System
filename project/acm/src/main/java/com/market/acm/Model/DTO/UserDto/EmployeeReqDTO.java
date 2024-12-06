@@ -1,7 +1,7 @@
 package com.market.acm.Model.DTO.UserDto;
 
 public class EmployeeReqDTO {
-    private String name;
+    private String employee_name;
 
     private String role;
 
@@ -17,12 +17,12 @@ public class EmployeeReqDTO {
         this.birthday = birthday;
     }
 
-    public String getName() {
-        return name;
+    public String getEmployee_name() {
+        return employee_name;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setEmployee_name(String employee_name) {
+        this.employee_name = employee_name;
     }
 
     public String getRole() {
