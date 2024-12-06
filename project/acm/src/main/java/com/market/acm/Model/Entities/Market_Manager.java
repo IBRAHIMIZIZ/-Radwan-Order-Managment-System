@@ -8,7 +8,6 @@ public class Market_Manager extends Employee {
 
     private int market_id;
 
-
     public int getEmp_id() {
         return emp_id;
     }

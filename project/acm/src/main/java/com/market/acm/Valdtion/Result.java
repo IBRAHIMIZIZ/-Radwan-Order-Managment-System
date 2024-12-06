@@ -13,6 +13,10 @@ import java.sql.SQLException;
 
 @Service
 public class Result {
+
+    @Autowired
+    SqlErrors sqlErrors = new SqlErrors();
+
     public ResponseEntity<String> saveUserResponse(String email) {
         return ResponseEntity.badRequest().body(email + " Email already used");
     }
@@ -23,35 +27,12 @@ public class Result {
         else
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-
-//    public Object createDataErrors(SQLException exception, String data) {
-//        if (this.errors.getUsedData() == exception.getErrorCode())
-//            return ResponseEntity.status(HttpStatus.CONFLICT).body("this data : " + data + " already used");
-//        else if (this.errors.getRequiredData() == exception.getErrorCode())
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("this data : " + data + " required");
-//        else if (this.errors.getWrongInput() == exception.getErrorCode())
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("this data : " + data + " wrong input");
-//        else
-//            return createModificationsErrors(exception);
-//    }
-//
-//    public Object createModificationsErrors(SQLException exception) {
-//        Set<Integer> errorCodes = this.errors.getDeleteUpdateError();
-//        for (Integer errorCode : errorCodes) {
-//            if (this.errors.getUsedData() == errorCode)
-//                return ResponseEntity.status(HtpStatus.FORBIDDEN).body("We could not modify your data ");
-//        }
-//        return createServerErrors(exception);
-//    }
-//
-//    public Object createServerErrors(SQLException exception) {
-//        Set<Integer> serverErrors = this.errors.getServerErrors();
-//        for (Integer errorCode : serverErrors) {
-//            if (this.errors.getUsedData() == exception.getErrorCode())
-//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-//        }
-//        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-//    }
+    public Object result(Object status) {
+        if (status instanceof SQLException)
+            return this.sqlErrors.createDataErrors(((SQLException) status).getErrorCode(), "");
+        else
+            return ResponseEntity.ok().body(status);
+    }
 
 
 }

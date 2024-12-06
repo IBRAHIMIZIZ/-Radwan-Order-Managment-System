@@ -3,9 +3,9 @@ package com.market.acm.Model.Entities;
 public class Employee {
 
     private int employee_id;
-    private String name;
+    private String employee_name;
     private String email;
-    private String birthdate;
+    private String birthday;
     private String password;
     private String role;
 
@@ -27,12 +27,12 @@ public class Employee {
         this.employee_id = employee_id;
     }
 
-    public String getName() {
-        return name;
+    public String getEmployee_name() {
+        return employee_name;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setEmployee_name(String employee_name) {
+        this.employee_name = employee_name;
     }
 
     public String getEmail() {
@@ -59,21 +59,21 @@ public class Employee {
         this.role = role;
     }
 
-    public String getBirthdate() {
-        return birthdate;
+    public String getBirthday() {
+        return birthday;
     }
 
-    public void setBirthdate(String birthdate) {
-        this.birthdate = birthdate;
+    public void setBirthday(String birthday) {
+        this.birthday = birthday;
     }
 
     @Override
     public String toString() {
         return "Employee{" +
                 "employee_id=" + employee_id +
-                ", name='" + name + '\'' +
+                ", name='" + employee_name + '\'' +
                 ", email='" + email + '\'' +
-                ", birthdate='" + birthdate + '\'' +
+                ", birthdate='" + birthday + '\'' +
                 ", password='" + password + '\'' +
                 ", role='" + role + '\'' +
                 '}';

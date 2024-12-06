@@ -1,5 +1,6 @@
-package com.market.acm.Controller.StorageController;
+package com.market.acm.Controller.Storage;
 
+import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Service.MainStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -7,17 +8,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@CrossOrigin
-@RestController
-@RequestMapping(path = "/main-storage")
-public class MainStorageController {
+import java.util.ArrayList;
 
+@RequestMapping(path = "/main-storage")
+@RestController
+@CrossOrigin
+public class MainStorage {
     @Autowired
-    private MainStorageService mainStorageService;
+    private MainStorageService mainStorage = new MainStorageService();
 
     @GetMapping(path = "/get-all-products")
-    public Object getAllProduct(){
-        return this.mainStorageService.getAllMainStorageProducts();
+    public Object getAllProducts() {
+        return this.mainStorage.getAllMainStorageProducts();
     }
-
 }

@@ -6,6 +6,7 @@ import com.market.acm.Model.Entities.Employee;
 import com.market.acm.Model.Entities.Salary;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
+import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,8 @@ public class salaryService {
     @Autowired
     private SqlErrors sqlErrors = new SqlErrors();
 
+    @Autowired
+    private Result result = new Result();
 
     public Object initializingSalary(Employee employee, Connection connection) {
         PreparedStatement preparedStatement = null;
@@ -36,7 +39,7 @@ public class salaryService {
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement);
         }
-        return employee;
+        return this.result.result(employee);
     }
 
     public Object addBonus(int id, float bonus) {

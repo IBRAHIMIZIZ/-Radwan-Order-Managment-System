@@ -12,6 +12,13 @@ public class Market {
 
     private Employee MarketManger;
 
+    public Market(int market_id) {
+        this.market_id = market_id;
+    }
+
+    public Market() {
+    }
+
     public ArrayList<Employee> getEmployees() {
         return employees;
     }

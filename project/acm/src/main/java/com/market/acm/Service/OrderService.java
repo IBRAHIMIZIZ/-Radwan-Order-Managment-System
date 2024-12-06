@@ -3,10 +3,12 @@ package com.market.acm.Service;
 import com.market.acm.Model.DTO.OrderDto.MarketOrderDto;
 import com.market.acm.Model.DTO.OrderDto.RequestOrder;
 import com.market.acm.Model.DTO.OrderDto.ReviewedOrderDto;
+import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Model.Repository.OrderRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
+import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +22,9 @@ public class OrderService {
 
     @Autowired
     private SqlErrors sqlError = new SqlErrors();
+
+    @Autowired
+    private Result result = new Result();
 
     public Object requestOrder(RequestOrder order) {
         Connection connection = ConnectionClass.getConnection();
@@ -71,6 +76,7 @@ public class OrderService {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
     }
+
     public Object insertReviewedOrder(Connection connection, ReviewedOrderDto reviewedOrderDto) {
         PreparedStatement preparedStatement = null;
         try {
@@ -90,6 +96,7 @@ public class OrderService {
         }
         return null;
     }
+
     public Object updateOrderStatus(Connection connection, Orders order) {
         PreparedStatement preparedStatement = null;
         try {
@@ -105,6 +112,7 @@ public class OrderService {
         }
         return null;
     }
+
     public Object getAllOrders() {
         ArrayList<Orders> orders = new ArrayList<>();
         Connection connection = ConnectionClass.getConnection();
@@ -130,7 +138,37 @@ public class OrderService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
 
+        return getMarketOrder(orders);
+    }
+
+    public Object getMarketOrder(ArrayList<Orders> orders) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            for (Orders order : orders) {
+                preparedStatement = connection.prepareStatement("select market_id from markets_orders where order_id = ?");
+                preparedStatement.setInt(1, order.getOrder_id());
+                resultSet = preparedStatement.executeQuery();
+                if (resultSet.next()) {
+                    order.setMarket(new Market(resultSet.getInt("market_id")));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        }finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
         return orders;
+    }
+    public static void main (String[] args) {
+        OrderService orderService = new OrderService();
+        ArrayList<Orders> orders = (ArrayList<Orders>) orderService.getAllOrders() ;
+        for (Orders order : orders) {
+            System.out.println(order.getOrder_id()+"   " + order.getMarket().getMarket_id());
+        }
     }
 
 

@@ -110,9 +110,7 @@ public class MainStorageService {
                         resultSet.getString("category"),
                         resultSet.getString("brand")
                 ));
-
             }
-            System.out.println(products.size());
             connection.commit();
         } catch (SQLException e) {
             ConnectionClass.rollbackConnection(connection);
@@ -274,11 +272,17 @@ public class MainStorageService {
     public static void main(String[] args) {
         Main_Storage product = new Main_Storage();
         MainStorageService service = new MainStorageService();
-        product.setPrice(99.99f);
+        product.setPrice(995.99f);
         product.setQuantity(10);
-        product.setName("test");
-        product.setCategory("test");
-        product.setBrand("test");
+        product.setName("s24");
+        product.setCategory("Electronics");
+        product.setBrand("samsung");
+        service.addNewProduct(product);
+        product.setPrice(992.99f);
+        product.setQuantity(10);
+        product.setName("iphone 16 pro");
+        product.setCategory("Electronics");
+        product.setBrand("apple");
         service.addNewProduct(product);
 
     }

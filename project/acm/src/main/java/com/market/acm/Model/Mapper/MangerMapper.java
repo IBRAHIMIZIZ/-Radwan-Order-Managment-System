@@ -16,7 +16,7 @@ public class MangerMapper {
         Market_Manager manager = new Market_Manager();
         manager.setEmp_id(empLoginResponse.getEmployee_id());
         manager.setEmail(empLoginResponse.getEmail());
-        manager.setName(empLoginResponse.getEmployee_name());
+        manager.setEmployee_name(empLoginResponse.getEmployee_name());
         manager.setRole(empLoginResponse.getRole());
         return manager;
     }
