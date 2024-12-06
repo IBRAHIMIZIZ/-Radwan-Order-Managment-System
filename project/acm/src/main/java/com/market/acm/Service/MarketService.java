@@ -1,18 +1,22 @@
 package com.market.acm.Service;
 
+import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
+import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Mapper.MarketReqToMarket;
+import com.market.acm.Model.Repository.ManagerRepository;
 import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Model.Repository.OrderRepository;
 import com.market.acm.Utilities.ConnectionClass;
+import com.market.acm.Utilities.Hashing;
 import com.market.acm.Valdtion.Errors.SqlErrors;
+import com.market.acm.Valdtion.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.logging.java.JavaLoggingSystem;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
@@ -20,6 +24,8 @@ import java.util.ArrayList;
 
 @Service
 public class MarketService {
+    @Autowired
+    private Result result = new Result();
 
     @Autowired
     private MainStorageService mainStorageService = new MainStorageService();
@@ -55,9 +61,9 @@ public class MarketService {
                     return status;
             }
         } catch (SQLException e) {
-            logger.error("Error in saving market {} : ",e.getMessage());
+            logger.error("Error in saving market {} : ", e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return sqlError.createDataErrors(e.getErrorCode(),"");
+            return sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -84,6 +90,7 @@ public class MarketService {
         } else
             return status;
     }
+
     public Object getAllMarketsIds() {
         ArrayList<Integer> ids = new ArrayList<>();
         PreparedStatement preparedStatement = null;
@@ -95,12 +102,13 @@ public class MarketService {
             while (resultSet.next()) {
                 ids.add(resultSet.getInt(1));
             }
-        }catch (SQLException e){
-            logger.error("Error in get all markets ids {} : ",e.getMessage());
+        } catch (SQLException e) {
+            logger.error("Error in get all markets ids {} : ", e.getMessage());
             return this.sqlError.createServerErrors(e.getErrorCode());
         }
         return ids;
     }
+
     public Object getMarketId(int orderId) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
@@ -123,6 +131,7 @@ public class MarketService {
         }
         return 0;
     }
+
     public Object sell(SalesReq salesReqDto) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
@@ -174,4 +183,104 @@ public class MarketService {
 
     }
 
+    //    public Object getAllProductsInMarket(Connection connection, MarketLoginDto marketLoginDto) {
+//        PreparedStatement preparedStatement = null;
+//        ResultSet resultSet = null;
+//        ArrayList<Market_Storage> productsInMarket = new ArrayList<>();
+//        try {
+//            preparedStatement = connection.prepareStatement(MarketRepository.getAllProductsInMarketById);
+//            preparedStatement.setInt(1, marketLoginDto.getMarket_id());
+//            resultSet = preparedStatement.executeQuery();
+//            while (resultSet.next()) {
+//                productsInMarket.add(Market_Storage());
+//            }
+//        } catch (SQLException e) {
+//            System.out.println(e.getMessage());
+//            ConnectionClass.rollbackConnection(connection);
+//            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+//        } finally {
+//            ConnectionClass.closeConnection(null, preparedStatement, resultSet);
+//        }
+//        return marketLoginDto;
+//    }
+    public Object getManagerIdByMarketId(Connection connection, MarketLoginResponse marketLoginResponse) {
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(ManagerRepository.getManagerIdByMarketId);
+            preparedStatement.setInt(1, marketLoginResponse.getMarket_id());
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                marketLoginResponse.setManager_id(resultSet.getInt("emp_id"));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement, resultSet);
+        }
+
+        return marketLoginResponse;
+    }
+
+    public Object getAllProductsInMarketById(Connection connection, MarketLoginResponse marketLoginResponse, ArrayList<Main_Storage> allProductsInMarket) {
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(MarketRepository.getAllProductsInMarketById);
+            preparedStatement.setInt(1, marketLoginResponse.getMarket_id());
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                allProductsInMarket.add(new Main_Storage(
+                        resultSet.getInt("product_id"),
+                        resultSet.getFloat("price"),
+                        resultSet.getInt("quantity"),
+                        resultSet.getString("name"),
+                        resultSet.getString("category"),
+                        resultSet.getString("brand")));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement, resultSet);
+        }
+        return allProductsInMarket;
+    }
+
+    public Object marketLogin(MarketLoginDto marketLoginDto) {
+        Connection connection = ConnectionClass.getConnection();
+        MarketLoginResponse marketLoginResponse = new MarketLoginResponse();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        marketLoginDto.setPassword(Hashing.hashPassword(marketLoginDto.getPassword()));
+        ArrayList<Main_Storage> allProductsInMarket = new ArrayList<>();
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(MarketRepository.marketLogin);
+            preparedStatement.setString(1, marketLoginDto.getMarket_name());
+            preparedStatement.setString(2, marketLoginDto.getPassword());
+            resultSet = preparedStatement.executeQuery();
+
+            if (resultSet.next()) {
+                marketLoginResponse.setMarket_id(resultSet.getInt("market_id"));
+                marketLoginResponse.setMarket_name(resultSet.getString("market_name"));
+                marketLoginResponse.setCity(resultSet.getString("city"));
+            } else {
+                return result.getLoginResponse(marketLoginResponse);
+            }
+            new MarketService().getManagerIdByMarketId(connection, marketLoginResponse);
+            new MarketService().getAllProductsInMarketById(connection, marketLoginResponse, allProductsInMarket);
+            connection.commit();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+        return allProductsInMarket;
+    }
 }
