@@ -141,7 +141,7 @@ public class AdminService {
                     ConnectionClass.closeConnection(connection, preparedStatement);
                 }
             } else {
-                return null; // Exceeded Quantity, Requested quantity is larger
+                return this.sqlError.createDataErrors(25 , "Exceeded Quantity"); // Exceeded Quantity, Requested quantity is larger
             }
         } else {
             try {
@@ -162,7 +162,7 @@ public class AdminService {
             }
 
         }
-        return null;
+        return result.result(order);
     }
 
 
