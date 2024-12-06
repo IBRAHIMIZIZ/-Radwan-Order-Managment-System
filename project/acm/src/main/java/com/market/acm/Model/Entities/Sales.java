@@ -6,9 +6,27 @@ public class Sales {
     private int product_id;
     private String category;
     private String name;
+    private String brand;
     private int quantity;
     private float total;
 
+    public Sales(int sale_id, int product_id, String category, String brand, String name, int quantity, float total) {
+        this.sale_id = sale_id;
+        this.product_id = product_id;
+        this.category = category;
+        this.name = name;
+        this.quantity = quantity;
+        this.total = total;
+        this.brand = brand;
+    }
+
+    public String getBrand() {
+        return brand;
+    }
+
+    public void setBrand(String brand) {
+        this.brand = brand;
+    }
 
     public int getSale_id() {
         return sale_id;
@@ -56,5 +74,18 @@ public class Sales {
 
     public void setTotal(float total) {
         this.total = total;
+    }
+
+    @Override
+    public String toString() {
+        return "Sales{" +
+                "sale_id=" + sale_id +
+                ", product_id=" + product_id +
+                ", category='" + category + '\'' +
+                ", name='" + name + '\'' +
+                ", brand='" + brand + '\'' +
+                ", quantity=" + quantity +
+                ", total=" + total +
+                '}';
     }
 }
