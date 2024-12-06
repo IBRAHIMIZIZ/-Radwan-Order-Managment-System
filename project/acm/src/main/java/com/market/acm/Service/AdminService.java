@@ -101,19 +101,6 @@ public class AdminService {
     public Object saveUser(EmployeeReqDTO emp) {
         return this.employeeService.saveEmployee(emp);
     }
-
-    public Object validateOrder(ArrayList<Orders> orders, int orderId) {
-        for (Orders order : orders) {
-            if (order.getOrder_id() == orderId) {
-                Market market = new Market();
-                market.setMarket_id((int) new MarketService().getMarketId(orderId));
-                order.setMarket(market);
-                return order;
-            }
-        }
-        return null;
-    }
-
     public Object reviewedOrder(int agree, Orders order, int quantity) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
