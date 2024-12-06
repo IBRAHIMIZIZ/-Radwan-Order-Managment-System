@@ -73,4 +73,16 @@ public class Main_Storage {
     public void setPrice(float price) {
         this.price = price;
     }
+
+    @Override
+    public String toString() {
+        return "Main_Storage{" +
+                "product_id=" + product_id +
+                ", category='" + category + '\'' +
+                ", brand='" + brand + '\'' +
+                ", name='" + name + '\'' +
+                ", quantity=" + quantity +
+                ", price=" + price +
+                '}';
+    }
 }

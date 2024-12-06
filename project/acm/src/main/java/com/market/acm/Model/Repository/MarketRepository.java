@@ -8,7 +8,13 @@ public class MarketRepository {
     public static final String updateSales = "update sales set total=total + ? where market_id=?";
     public static final String increaseMarketStorage = "update market_storage set quantity = quantity + ? where product_id=? and market_id=?";
     public static final String decreaseMarketStorage = "update market_storage set quantity = quantity - ? where product_id=? and market_id=?";
-    public static final String getSaleIdByMarketIdAndProductName= "SELECT s.sale_id FROM sales s JOIN market_sales m ON s.sale_id = m.sale_id WHERE m.market_id = ? AND s.name = ?";
+    public static final String getSaleIdByMarketIdAndProductName = "SELECT s.sale_id FROM sales s JOIN market_sales m ON s.sale_id = m.sale_id WHERE m.market_id = ? AND s.name = ?";
     public static final String getProductIdByName = "select product_id from sales where name=?";
+    public static final String getMarketIdByManagerId = "select * from market_manager where emp_id=?";
+    public static final String marketLogin = "select * from market where market_name=? and password=?";
+    public static final String verifyManager = "SELECT EXISTS(SELECT 1 FROM market_manager WHERE market_id=? AND pincode=?) AS data_exist;";
+    public static final String getAllProductsInMarketById = "SELECT ms.product_id, ms.category, ms.brand, ms.name, msr.quantity, msr.price FROM main_storage ms JOIN market_storage msr ON ms.product_id = msr.product_id WHERE msr.market_id = ?";
+
+
 
 }
