@@ -121,4 +121,6 @@ public class salaryService {
         salesReq.setQuantity(5);
         System.out.println(marketService.sell(salesReq)); // 15  7.57
     }
+
+
 }
