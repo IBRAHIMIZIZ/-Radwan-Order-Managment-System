@@ -1,4 +1,4 @@
-package com.market.acm.Controller.Employee;
+package com.market.acm.Controller;
 
 import com.market.acm.Model.DTO.UserDto.AdminReqDTO;
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;

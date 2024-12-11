@@ -1,4 +1,4 @@
-package com.market.acm.Controller.Authentication;
+package com.market.acm.Controller;
 
 import com.market.acm.Authentication.Authentication;
 import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;

@@ -1,7 +1,9 @@
 package com.market.acm.Controller;
 
 import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
+import com.market.acm.Model.DTO.OrderDto.RequestOrder;
 import com.market.acm.Service.MarketService;
+import com.market.acm.Service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +15,9 @@ public class Market {
     @Autowired
     private MarketService marketService = new MarketService();
 
+    @Autowired
+    private OrderService orderService = new OrderService();
+
     @PostMapping(path = "/login")
     public Object login(@RequestBody MarketLoginDto marketLoginDto) {
         return this.marketService.marketLogin(marketLoginDto);
@@ -22,4 +27,6 @@ public class Market {
     public Object getMarketProducts(@RequestParam int id){
         return this.marketService.getMarketProducts(id);
     }
+
+
 }

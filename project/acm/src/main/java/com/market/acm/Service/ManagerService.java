@@ -4,6 +4,7 @@ import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Model.DTO.UserDto.ManagerReqDTO;
 import com.market.acm.Model.DTO.OrderDto.RequestOrder;
+import com.market.acm.Model.DTO.UserDto.MangerCheckIdentity;
 import com.market.acm.Model.Entities.Market_Manager;
 import com.market.acm.Model.Mapper.MangerMapper;
 import com.market.acm.Model.Repository.ManagerRepository;
@@ -11,12 +12,14 @@ import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
 @Service
 public class ManagerService {
 
@@ -49,28 +52,31 @@ public class ManagerService {
         }
         return this.result.result(manager);
     }
-    public Object requestProduct(RequestOrder order){
+
+    public Object requestProduct(RequestOrder order) {
         return this.orderService.requestOrder(order);
     }
-    public Object mangerLogin(EmpLoginResponse response ,Connection connection){
+
+    public Object mangerLogin(EmpLoginResponse response, Connection connection) {
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         Market_Manager manager = new MangerMapper().loginResponseToManager(response);
         try {
             preparedStatement = connection.prepareStatement("select * from market_manager where emp_id=?");
-            preparedStatement.setInt(1,response.getEmployee_id());
+            preparedStatement.setInt(1, response.getEmployee_id());
             resultSet = preparedStatement.executeQuery();
-            if(resultSet.next()){
+            if (resultSet.next()) {
                 manager.setPincode(resultSet.getInt("pincode"));
                 manager.setMarket_id(resultSet.getInt("market_id"));
             }
             return this.result.getLoginResponse(manager);
-        }catch (SQLException e ){
+        } catch (SQLException e) {
             System.out.println(e.getMessage());
-            return this.sqlError.createDataErrors(e.getErrorCode(),"");
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         }
 
     }
+
     public Object getManagerIdByMarketId(Connection connection, MarketLoginResponse marketLoginResponse) {
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
@@ -90,6 +96,30 @@ public class ManagerService {
         }
 
         return marketLoginResponse;
+    }
+
+    public Object checkIdentity(MangerCheckIdentity identity) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement("select pincode from market_manager where emp_id=? and market_id = ?");
+            preparedStatement.setInt(1, identity.getManager_id());
+            preparedStatement.setInt(2, identity.getMarket_id());
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                int pincode = resultSet.getInt("pincode");
+                if (pincode == identity.getPinCode())
+                    return ResponseEntity.ok().build();
+                else
+                    return ResponseEntity.status(401).build();
+            } else
+                return ResponseEntity.status(401).build();
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        }
     }
 
 }

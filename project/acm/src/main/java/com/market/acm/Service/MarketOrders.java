@@ -28,11 +28,11 @@ public class MarketOrders {
             connection.commit();
         } catch (SQLException e) {
             System.out.print(e.getMessage());
-            return null;
+            return sqlError.createDataErrors(e.getErrorCode(),"");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
-        return null;
+        return order;
     }
 
 

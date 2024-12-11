@@ -57,7 +57,7 @@ public class OrderService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
-        return null;
+        return sqlError.createModificationsErrors(12);
     }
 
     public void deleteRequestedOrder(int orderId) {
