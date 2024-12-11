@@ -1,5 +1,6 @@
 package com.market.acm.Service;
 
+import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Orders;
@@ -144,6 +145,34 @@ public class MarketStorageService {
             ConnectionClass.closeConnection(null, preparedStatement, resultSet);
         }
         return salesReqDto;
+    }
+
+    public Object getAllProductsInMarketById(int id) {
+        PreparedStatement preparedStatement = null;
+        Connection connection = ConnectionClass.getConnection();
+        ArrayList<Main_Storage> allProductsInMarket = new ArrayList<>();
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(MarketRepository.getAllProductsInMarketById);
+            preparedStatement.setInt(1, id);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                allProductsInMarket.add(new Main_Storage(
+                        resultSet.getInt("product_id"),
+                        resultSet.getFloat("price"),
+                        resultSet.getInt("quantity"),
+                        resultSet.getString("name"),
+                        resultSet.getString("category"),
+                        resultSet.getString("brand")));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return sqlErrors.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+        return allProductsInMarket;
     }
 
 }

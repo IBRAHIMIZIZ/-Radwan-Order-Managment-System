@@ -9,6 +9,7 @@ public class MarketLoginResponse {
 
     private String city;
 
+
     public int getManager_id() {
         return manager_id;
     }

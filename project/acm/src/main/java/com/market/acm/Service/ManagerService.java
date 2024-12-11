@@ -1,5 +1,6 @@
 package com.market.acm.Service;
 
+import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Model.DTO.UserDto.ManagerReqDTO;
 import com.market.acm.Model.DTO.OrderDto.RequestOrder;
@@ -69,6 +70,26 @@ public class ManagerService {
             return this.sqlError.createDataErrors(e.getErrorCode(),"");
         }
 
+    }
+    public Object getManagerIdByMarketId(Connection connection, MarketLoginResponse marketLoginResponse) {
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(ManagerRepository.getManagerIdByMarketId);
+            preparedStatement.setInt(1, marketLoginResponse.getMarket_id());
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                marketLoginResponse.setManager_id(resultSet.getInt("emp_id"));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return e;
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement, resultSet);
+        }
+
+        return marketLoginResponse;
     }
 
 }

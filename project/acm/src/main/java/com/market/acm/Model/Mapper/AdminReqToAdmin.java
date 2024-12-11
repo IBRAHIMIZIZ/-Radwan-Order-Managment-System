@@ -20,6 +20,7 @@ public class AdminReqToAdmin {
         admin.setEmail(loginResponse.getEmail());
         admin.setEmployee_name(loginResponse.getEmployee_name());
         admin.setRole(loginResponse.getRole());
+
         return admin;
     }
 

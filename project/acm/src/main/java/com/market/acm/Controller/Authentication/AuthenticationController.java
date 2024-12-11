@@ -1,6 +1,7 @@
 package com.market.acm.Controller.Authentication;
 
 import com.market.acm.Authentication.Authentication;
+import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +27,10 @@ public class AuthenticationController {
     @PostMapping(path = "/manager-page")
     public ResponseEntity<EmpLoginResponse> checkManagerAuthentication(@RequestBody EmpLoginResponse loginResponse) {
         return this.authentication.managerPage(loginResponse);
+    }
+    @PostMapping(path = "/market-page")
+    public Object checkMarketAuthentication(@RequestBody MarketLoginResponse loginResponse) {
+        return this.authentication.marketPage(loginResponse);
     }
 
 }

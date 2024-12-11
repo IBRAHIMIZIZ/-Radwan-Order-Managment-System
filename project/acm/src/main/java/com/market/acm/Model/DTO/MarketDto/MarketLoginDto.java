@@ -20,4 +20,12 @@ public class MarketLoginDto {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    @Override
+    public String toString() {
+        return "MarketLoginDto{" +
+                "market_name='" + market_name + '\'' +
+                ", password='" + password + '\'' +
+                '}';
+    }
 }

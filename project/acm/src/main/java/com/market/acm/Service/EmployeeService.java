@@ -178,6 +178,7 @@ public class EmployeeService {
                 response.setEmployee_name(resultSet.getString("name"));
                 response.setEmail(resultSet.getString("email"));
                 response.setRole(resultSet.getString("role"));
+                response.setBirthday(resultSet.getString("birthday"));
                 if (response.getRole().equals("admin"))
                     return new AdminService().adminLogin(response, connection);
                 else if (response.getRole().equals("manager"))

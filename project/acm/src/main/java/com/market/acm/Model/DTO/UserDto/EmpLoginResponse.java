@@ -9,6 +9,16 @@ public class EmpLoginResponse {
 
     private String role;
 
+    private String birthday;
+
+    public String getBirthday() {
+        return birthday;
+    }
+
+    public void setBirthday(String birthday) {
+        this.birthday = birthday;
+    }
+
     public int getEmployee_id() {
         return employee_id;
     }

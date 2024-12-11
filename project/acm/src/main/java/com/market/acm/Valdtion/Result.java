@@ -1,5 +1,6 @@
 package com.market.acm.Valdtion;
 
+import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
 import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Model.Entities.Admin;
 import com.market.acm.Model.Entities.Market_Manager;
@@ -22,7 +23,7 @@ public class Result {
     }
 
     public ResponseEntity<Object> getLoginResponse(Object status) {
-        if (status instanceof EmpLoginResponse || status instanceof Market_Manager || status instanceof Admin)
+        if (status instanceof EmpLoginResponse || status instanceof Market_Manager || status instanceof Admin||status instanceof MarketLoginDto)
             return ResponseEntity.ok().body(status);
         else
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
