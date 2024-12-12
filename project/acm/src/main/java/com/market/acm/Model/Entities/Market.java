@@ -6,6 +6,8 @@ public class Market {
 
     private int market_id;
 
+    private String market_name;
+
     private String city;
 
     private ArrayList<Employee> employees;
@@ -14,6 +16,20 @@ public class Market {
 
     public Market(int market_id) {
         this.market_id = market_id;
+    }
+
+    public Market(int market_id, String market_name, String city) {
+        this.market_id = market_id;
+        this.market_name = market_name;
+        this.city = city;
+    }
+
+    public String toString() {
+        return "Market{" +
+                "market_id=" + market_id +
+                ", market_name='" + market_name + '\'' +
+                ", city='" + city + '\'' +
+                '}';
     }
 
     public Market() {
@@ -49,6 +65,14 @@ public class Market {
 
     public void setMarketManger(Employee marketManger) {
         MarketManger = marketManger;
+    }
+
+    public String getMarket_name() {
+        return market_name;
+    }
+
+    public void setMarket_name(String market_name) {
+        this.market_name = market_name;
     }
 }
 
