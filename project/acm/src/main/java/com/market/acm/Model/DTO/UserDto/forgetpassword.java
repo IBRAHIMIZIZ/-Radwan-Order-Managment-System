@@ -1,6 +1,6 @@
 package com.market.acm.Model.DTO.UserDto;
 
-public class ForGetPassword {
+public class forgetpassword {
     private String email;
 
     private String birthday ;

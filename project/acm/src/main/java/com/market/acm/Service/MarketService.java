@@ -4,9 +4,11 @@ import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
 import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
+import com.market.acm.Model.Entities.Employee;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Mapper.MarketReqToMarket;
+import com.market.acm.Model.Repository.EmployeeRepository;
 import com.market.acm.Model.Repository.ManagerRepository;
 import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Model.Repository.OrderRepository;
@@ -226,4 +228,30 @@ public class MarketService {
     }
 
 
+    public Object getAllMarkets() {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<Market> allMarket = new ArrayList<>();
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(MarketRepository.getAllMarkets);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                allMarket.add(new Market(
+                        resultSet.getInt("market_id"),
+                        resultSet.getString("market_name"),
+                        resultSet.getString("city")
+                ));
+            }
+            connection.commit();
+            return allMarket;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+    }
 }

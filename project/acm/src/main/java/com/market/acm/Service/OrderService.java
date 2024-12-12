@@ -158,18 +158,9 @@ public class OrderService {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
             return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        }finally {
+        } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
         return orders;
     }
-    public static void main (String[] args) {
-        OrderService orderService = new OrderService();
-        ArrayList<Orders> orders = (ArrayList<Orders>) orderService.getAllOrders() ;
-        for (Orders order : orders) {
-            System.out.println(order.getOrder_id()+"   " + order.getMarket().getMarket_id());
-        }
-    }
-
-
 }
