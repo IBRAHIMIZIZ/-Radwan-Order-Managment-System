@@ -16,5 +16,6 @@ public class MarketRepository {
     public static final String getAllProductsInMarketById = "SELECT ms.product_id, ms.category, ms.brand, ms.name, msr.quantity, msr.price FROM main_storage ms JOIN market_storage msr ON ms.product_id = msr.product_id WHERE msr.market_id = ?";
     public static final String getAllSalesByMarketId = "SELECT s.sale_id, s.product_id, s.category, s.brand, s.name, s.quantity, s.total FROM sales s JOIN market_sales ms ON s.sale_id = ms.sale_id WHERE ms.market_id = ?";
     public static final String getSumTotal = "SELECT SUM(s.total) AS total_sum FROM sales s JOIN market_sales ms ON s.sale_id = ms.sale_id WHERE ms.market_id = ?";
-
+    public static final String getSumTotalForAllMarkets = "SELECT m.market_name, m.market_id, SUM(s.total) AS total FROM market_sales ms JOIN sales s ON ms.sale_id = s.sale_id JOIN market m ON ms.market_id = m.market_id GROUP BY m.market_name, m.market_id";
+    public static final String getAllMarkets = "select market_id, market_name, city from market";
 }

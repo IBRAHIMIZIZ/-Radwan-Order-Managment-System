@@ -1,7 +1,7 @@
 package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
-import com.market.acm.Model.DTO.UserDto.ForGetPassword;
+import com.market.acm.Model.DTO.UserDto.forgetpassword;
 import com.market.acm.Model.DTO.UserDto.LoginDto;
 import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
 import com.market.acm.Model.Entities.Employee;
@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.sql.Connection;
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 @Service
 public class EmployeeService {
@@ -63,10 +64,10 @@ public class EmployeeService {
                 employee.setEmail(email);
                 status = setEmail(connection, employee);
                 if (status instanceof Employee) {
-                    status = salaryService.initializingSalary(employee,connection);
+                    status = salaryService.initializingSalary(employee, connection);
                     connection.commit();
                 }
-                   connection.commit();
+                connection.commit();
                 return status;
             }
 
@@ -112,7 +113,7 @@ public class EmployeeService {
         return null;
     }
 
-    public Object forGetPassword(ForGetPassword data) {
+    public Object forgetPassword(forgetpassword data) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         String password = PasswordGenerator.generatePassword();
@@ -195,14 +196,76 @@ public class EmployeeService {
         return this.result.getLoginResponse(new Object());
     }
 
+    public Object getAllEmployee() {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<Employee> allEmployees = new ArrayList<>();
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(EmployeeRepository.getAllEmployees);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                allEmployees.add(new Employee(
+                        resultSet.getInt("employee_id"),
+                        resultSet.getString("name"),
+                        resultSet.getString("birthday"),
+                        resultSet.getString("email"),
+                        resultSet.getString("role")));
+            }
+            connection.commit();
+            return allEmployees;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+    }
+
+    public Object getAllEmployeesByMarket(String marketName) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<Employee> allEmployees = new ArrayList<>();
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(EmployeeRepository.getAllEmployeesByMarket);
+            preparedStatement.setString(1, marketName);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                allEmployees.add(new Employee(
+                        resultSet.getInt("employee_id"),
+                        resultSet.getString("name"),
+                        resultSet.getString("birthday"),
+                        resultSet.getString("email"),
+                        resultSet.getString("role")));
+            }
+            connection.commit();
+            return allEmployees;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+    }
+
     public static void main(String[] args) {
+//        EmployeeService employeeService = new EmployeeService();
+//        EmployeeReqDTO employeeReqDTO = new EmployeeReqDTO();
+//        employeeReqDTO.setRole("admin");
+//        employeeReqDTO.setBirthday(LocalDate.now().toString());
+//        employeeReqDTO.setEmployee_name("ibraheem tayem");
+//        employeeReqDTO.setSalary(280);
+//        System.out.println(employeeService.saveEmployee(employeeReqDTO)); //2024120598@phu.acm.org ACM@re$pONdCHARger!N
         EmployeeService employeeService = new EmployeeService();
-        EmployeeReqDTO employeeReqDTO = new EmployeeReqDTO();
-        employeeReqDTO.setRole("admin");
-        employeeReqDTO.setBirthday(LocalDate.now().toString());
-        employeeReqDTO.setEmployee_name("ibraheem tayem");
-        employeeReqDTO.setSalary(280);
-        System.out.println(employeeService.saveEmployee(employeeReqDTO)); //2024120598@phu.acm.org ACM@re$pONdCHARger!N
+        ArrayList<Employee> employees = (ArrayList<Employee>) employeeService.getAllEmployeesByMarket("cyka");
+        for (Employee employee : employees) {
+            System.out.println(employee.toString());
+        }
     }
 
 

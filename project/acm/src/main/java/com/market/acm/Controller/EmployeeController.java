@@ -1,7 +1,7 @@
 package com.market.acm.Controller;
 
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
-import com.market.acm.Model.DTO.UserDto.ForGetPassword;
+import com.market.acm.Model.DTO.UserDto.forgetpassword;
 import com.market.acm.Model.DTO.UserDto.LoginDto;
 import com.market.acm.Service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,8 +25,8 @@ public class EmployeeController {
     }
 
     @PostMapping(path = "/Forgot-Password")
-    public Object forgotPassword(@RequestBody ForGetPassword forGetPassword) {
-        return this.employeeService.forGetPassword(forGetPassword);
+    public Object forgotPassword(@RequestBody forgetpassword forGetPassword) {
+        return this.employeeService.forgetPassword(forGetPassword);
     }
 
 }

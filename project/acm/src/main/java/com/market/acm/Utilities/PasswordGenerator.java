@@ -42,7 +42,7 @@ public class PasswordGenerator {
         List<String> wordsList = new ArrayList<>();
         try {
             int wordListNumber = random.nextInt(1, 25);
-            FileReader fileReader = new FileReader("project/acm/src/main/java/com/market/acm/Utilities/Wordlists/wordlist_" + wordListNumber + ".txt");
+            FileReader fileReader = new FileReader("acm/src/main/java/com/market/acm/Utilities/Wordlists/wordlist_" + wordListNumber + ".txt");
             BufferedReader bufferedReader = new BufferedReader(fileReader);
 
             String line;

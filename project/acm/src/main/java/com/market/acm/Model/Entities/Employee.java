@@ -9,6 +9,17 @@ public class Employee {
     private String password;
     private String role;
 
+    public Employee(int employee_id, String employee_name, String birthday, String email, String role) {
+        this.role = role;
+        this.birthday = birthday;
+        this.email = email;
+        this.employee_name = employee_name;
+        this.employee_id = employee_id;
+    }
+
+    public Employee() {
+    }
+
     private Salary salary;
 
     public Salary getSalary() {
