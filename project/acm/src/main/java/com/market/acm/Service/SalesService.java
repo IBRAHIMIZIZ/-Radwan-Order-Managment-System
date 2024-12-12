@@ -1,6 +1,7 @@
 package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
+import com.market.acm.Model.DTO.MarketDto.MarketsTotalSales;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Sales;
@@ -203,18 +204,4 @@ public class SalesService {
         return sqlError.createDataErrors(0, "");
     }
 
-    public static void main(String args[]) {
-        MarketReqDto marketReqDto = new MarketReqDto();
-        marketReqDto.setMarket_id(78);
-        SalesService sales = new SalesService();
-//        for (Sales sale : (ArrayList<Sales>) sales.getMarketSales(marketReqDto)) {
-//            System.out.println(sale.toString());
-//        }
-        Object result = sales.getSumTotal(marketReqDto);
-        if (result instanceof Float) {
-            System.out.println("Total Sum: " + result);
-        } else {
-            System.out.println("Error: " + result.toString());
-        }
-    }
 }

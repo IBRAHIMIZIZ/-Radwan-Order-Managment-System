@@ -1,5 +1,6 @@
 package com.market.acm.Service;
 
+import com.market.acm.Model.DTO.MarketDto.MarketsTotalSales;
 import com.market.acm.Model.DTO.OrderDto.ReviewedOrderDto;
 import com.market.acm.Model.DTO.UserDto.AdminReqDTO;
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
@@ -11,6 +12,7 @@ import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Model.Mapper.AdminReqToAdmin;
 import com.market.acm.Model.Repository.AdminRepository;
+import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
@@ -79,7 +81,7 @@ public class AdminService {
                 admin.setUsername(resultSet.getString("username"));
                 admin.setPincode(resultSet.getInt("pincode"));
                 return this.result.result(admin);
-            } else{
+            } else {
                 return ResponseEntity.status(202).body(admin);
             }
 
@@ -101,6 +103,7 @@ public class AdminService {
     public Object saveUser(EmployeeReqDTO emp) {
         return this.employeeService.saveEmployee(emp);
     }
+
     public Object reviewedOrder(int agree, Orders order, int quantity) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
@@ -128,7 +131,7 @@ public class AdminService {
                     ConnectionClass.closeConnection(connection, preparedStatement);
                 }
             } else {
-                return this.sqlError.createDataErrors(25 , "Exceeded Quantity"); // Exceeded Quantity, Requested quantity is larger
+                return this.sqlError.createDataErrors(25, "Exceeded Quantity"); // Exceeded Quantity, Requested quantity is larger
             }
         } else {
             try {
@@ -151,6 +154,24 @@ public class AdminService {
         }
         return result.result(order);
     }
-
+    public Object getSumTotalForAllMarkets() {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<MarketsTotalSales> marketsTotalSales = new ArrayList<>();
+        try {
+            preparedStatement = connection.prepareStatement(MarketRepository.getSumTotalForAllMarkets);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next())
+                marketsTotalSales.add(new MarketsTotalSales(resultSet.getInt("market_id"), resultSet.getFloat("total"), resultSet.getString("market_name")));
+            return marketsTotalSales;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+    }
 
 }
