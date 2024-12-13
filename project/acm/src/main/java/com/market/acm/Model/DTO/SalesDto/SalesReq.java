@@ -61,6 +61,16 @@ public class SalesReq {
         this.marketId = marketId;
     }
 
+    public SalesReq(int marketId , int quantity , int productId) {
+        this.marketId = marketId;
+        this.quantity = quantity;
+        this.productId = productId;
+    }
+
+    public SalesReq(){
+
+    }
+
     @Override
     public String toString() {
         return "SalesReq{" +

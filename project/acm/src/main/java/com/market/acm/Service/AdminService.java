@@ -154,6 +154,7 @@ public class AdminService {
         }
         return result.result(order);
     }
+
     public Object getSumTotalForAllMarkets() {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
@@ -172,6 +173,14 @@ public class AdminService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
+    }
+
+    public Object getMarketEmployee(String marketName) {
+        return new MarketService().getAllEmployeesByMarket(marketName);
+    }
+
+    public Object getMarkets() {
+        return new MarketService().getAllMarkets();
     }
 
 }

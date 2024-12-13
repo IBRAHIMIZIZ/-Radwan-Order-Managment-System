@@ -1,6 +1,7 @@
 package com.market.acm.Controller;
 
 import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
+import com.market.acm.Model.DTO.MarketDto.SellReq;
 import com.market.acm.Model.DTO.OrderDto.RequestOrder;
 import com.market.acm.Service.MarketService;
 import com.market.acm.Service.OrderService;
@@ -26,6 +27,15 @@ public class Market {
     @GetMapping(path = "/products")
     public Object getMarketProducts(@RequestParam int id){
         return this.marketService.getMarketProducts(id);
+    }
+
+    @PostMapping("/sell")
+    public Object sell (@RequestBody SellReq sellReq){ // q = 8 , price = 7.57 , q = 0 t = 0
+        return this.marketService.sell(sellReq);
+    }
+    @GetMapping(path = "/market-employees")
+    public Object getMarketEmployees(@RequestParam String market_name){
+        return this.marketService.getAllEmployeesByMarket(market_name);
     }
 
 

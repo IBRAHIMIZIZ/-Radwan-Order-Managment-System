@@ -12,6 +12,7 @@ import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Service
 public class ManagerService {
@@ -98,28 +101,32 @@ public class ManagerService {
         return marketLoginResponse;
     }
 
-    public Object checkIdentity(MangerCheckIdentity identity) {
-        Connection connection = ConnectionClass.getConnection();
-        PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        try {
-            preparedStatement = connection.prepareStatement("select pincode from market_manager where emp_id=? and market_id = ?");
+    public ResponseEntity<Void> checkIdentity(MangerCheckIdentity identity) {
+        if (identity == null || identity.getManager_id() == 0 || identity.getMarket_id() == 0 || identity.getPinCode() == 0) {
+            return ResponseEntity.badRequest().build();
+        }
+        try (Connection connection = ConnectionClass.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(
+                     "SELECT pincode FROM market_manager WHERE emp_id = ? AND market_id = ?")) {
             preparedStatement.setInt(1, identity.getManager_id());
             preparedStatement.setInt(2, identity.getMarket_id());
-            resultSet = preparedStatement.executeQuery();
-            if (resultSet.next()) {
-                int pincode = resultSet.getInt("pincode");
-                if (pincode == identity.getPinCode())
-                    return ResponseEntity.ok().build();
-                else
-                    return ResponseEntity.status(401).build();
-            } else
-                return ResponseEntity.status(401).build();
-
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    int pincode = resultSet.getInt("pincode");
+                    if (pincode == identity.getPinCode()) {
+                        return ResponseEntity.ok().build();
+                    } else {
+                        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                    }
+                } else {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                }
+            }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+            Logger.getLogger(this.getClass().getName()).log(Level.SEVERE, "Database error", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
 
 }

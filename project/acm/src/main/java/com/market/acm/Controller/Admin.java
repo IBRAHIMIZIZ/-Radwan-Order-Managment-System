@@ -38,4 +38,14 @@ public class Admin {
         return this.adminService.reviewedOrder(agreement, new Orders(order_id, product_id, quantity, status, new Market(market_id)), acceptedQuantity);
     }
 
+    @GetMapping(path = "/market-employees")
+    public Object getMarketEmployees(@RequestParam String market_name) {
+        return this.adminService.getMarketEmployee(market_name);
+    }
+
+    @GetMapping(path = "/markets")
+    public Object getMarkets() {
+        return this.adminService.getMarkets();
+    }
+
 }

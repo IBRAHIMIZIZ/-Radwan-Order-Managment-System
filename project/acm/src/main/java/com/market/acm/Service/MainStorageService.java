@@ -232,6 +232,7 @@ public class MainStorageService {
             }
         }
     }
+
     public Object updateMainStorage(Connection connection, Orders order) {
         PreparedStatement preparedStatement = null;
         try {
@@ -248,6 +249,7 @@ public class MainStorageService {
         }
         return null;
     }
+
     public Object getPrice(Connection connection, SalesReq salesReqDto) {
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
@@ -267,6 +269,28 @@ public class MainStorageService {
         }
 
         return salesReqDto;
+    }
+
+    public Object getProductNameById(SalesReq salesReq, Connection connection) {
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement("select name from main_storage where product_id=? ");
+            preparedStatement.setInt(1, salesReq.getProductId());
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                salesReq.setProductName(resultSet.getString("name"));
+                return salesReq;
+            } else
+                return this.sqlErrors.createDataErrors(12, "Product not found");
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(null, preparedStatement, resultSet);
+        }
+
     }
 
     public static void main(String[] args) {

@@ -3,6 +3,7 @@ package com.market.acm.Service;
 import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
 import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
+import com.market.acm.Model.DTO.MarketDto.SellReq;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.Entities.Employee;
 import com.market.acm.Model.Entities.Main_Storage;
@@ -19,6 +20,7 @@ import com.market.acm.Valdtion.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
@@ -134,7 +136,9 @@ public class MarketService {
         return 0;
     }
 
-    public Object sell(SalesReq salesReqDto) {
+    public Object sell(SellReq sellReq) {
+        SalesReq salesReqDto = new SalesReq(sellReq.getMarketId(), sellReq.getQuantity(), sellReq.getProductId()); //int marketId , int quantity , int productId
+        System.out.println(salesReqDto);
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
@@ -144,35 +148,36 @@ public class MarketService {
         Object status = new Object();
         try {
             connection.setAutoCommit(false);
-            status = marketStorageService.getProductId(connection, salesReqDto);
-            if (status instanceof Integer) {
-                salesReqDto.setProductId((int) status);
-            } else {
-                return status;
-            }
-            status = marketStorageService.checkProductQuantity(connection, salesReqDto);
-            if (status instanceof Boolean) {
-                boolean temp = (boolean) status;
-                if (!temp) {
-                    return sqlError.createDataErrors(0, ""); // Unavailable quantity
+            status = mainStorageService.getProductNameById(salesReqDto, connection);
+            if (status instanceof SalesReq) {
+                salesReqDto = (SalesReq) status;
+                status = marketStorageService.checkProductQuantity(connection, salesReqDto);
+                if (status instanceof Boolean) {
+                    boolean temp = (boolean) status;
+                    if (!temp) {
+                        return sqlError.createDataErrors(0, ""); // Unavailable quantity
+                    }
+                } else {
+                    return status;
                 }
+                status = salesService.getSaleId(connection, salesReqDto);
+                if (status instanceof Integer) {
+                    salesReqDto.setSaleId((int) status);
+                } else {
+                    return status;
+                }
+                status = mainStorageService.getPrice(connection, salesReqDto);
+                if (status instanceof Float) {
+                    salesReqDto.setPrice((float) status);
+                } else {
+                    return status;
+                }
+                marketStorageService.decreaseMarketStorage(connection, salesReqDto);
+                salesService.updateSales(connection, salesReqDto);
             } else {
                 return status;
             }
-            status = salesService.getSaleId(connection, salesReqDto);
-            if (status instanceof Integer) {
-                salesReqDto.setSaleId((int) status);
-            } else {
-                return status;
-            }
-            status = mainStorageService.getPrice(connection, salesReqDto);
-            if (status instanceof Float) {
-                salesReqDto.setPrice((float) status);
-            } else {
-                return status;
-            }
-            marketStorageService.decreaseMarketStorage(connection, salesReqDto);
-            salesService.updateSales(connection, salesReqDto);
+
             connection.commit();
         } catch (SQLException e) {
             System.out.println(e.getMessage());
@@ -245,7 +250,42 @@ public class MarketService {
                 ));
             }
             connection.commit();
-            return allMarket;
+            if (allMarket.size()>0)
+                return ResponseEntity.ok(allMarket);
+            else
+                return ResponseEntity.notFound().build();
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+    }
+    public Object getAllEmployeesByMarket(String marketName) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<Employee> allEmployees = new ArrayList<>();
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(EmployeeRepository.getAllEmployeesByMarket);
+            preparedStatement.setString(1, marketName);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                allEmployees.add(new Employee(
+                        resultSet.getInt("employee_id"),
+                        resultSet.getString("name"),
+                        resultSet.getString("birthday"),
+                        resultSet.getString("email"),
+                        resultSet.getString("role")));
+            }
+            connection.commit();
+            if (allEmployees.size() > 0) {
+                return result.result(allEmployees);
+            }else
+                return ResponseEntity.badRequest().body("market not found");
+
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);

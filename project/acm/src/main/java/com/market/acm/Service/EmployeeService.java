@@ -224,49 +224,9 @@ public class EmployeeService {
         }
     }
 
-    public Object getAllEmployeesByMarket(String marketName) {
-        Connection connection = ConnectionClass.getConnection();
-        PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        ArrayList<Employee> allEmployees = new ArrayList<>();
-        try {
-            connection.setAutoCommit(false);
-            preparedStatement = connection.prepareStatement(EmployeeRepository.getAllEmployeesByMarket);
-            preparedStatement.setString(1, marketName);
-            resultSet = preparedStatement.executeQuery();
-            while (resultSet.next()) {
-                allEmployees.add(new Employee(
-                        resultSet.getInt("employee_id"),
-                        resultSet.getString("name"),
-                        resultSet.getString("birthday"),
-                        resultSet.getString("email"),
-                        resultSet.getString("role")));
-            }
-            connection.commit();
-            return allEmployees;
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
-        }
-    }
 
-    public static void main(String[] args) {
-//        EmployeeService employeeService = new EmployeeService();
-//        EmployeeReqDTO employeeReqDTO = new EmployeeReqDTO();
-//        employeeReqDTO.setRole("admin");
-//        employeeReqDTO.setBirthday(LocalDate.now().toString());
-//        employeeReqDTO.setEmployee_name("ibraheem tayem");
-//        employeeReqDTO.setSalary(280);
-//        System.out.println(employeeService.saveEmployee(employeeReqDTO)); //2024120598@phu.acm.org ACM@re$pONdCHARger!N
-        EmployeeService employeeService = new EmployeeService();
-        ArrayList<Employee> employees = (ArrayList<Employee>) employeeService.getAllEmployeesByMarket("cyka");
-        for (Employee employee : employees) {
-            System.out.println(employee.toString());
-        }
-    }
+
+
 
 
 }
