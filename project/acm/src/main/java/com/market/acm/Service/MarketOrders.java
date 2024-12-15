@@ -16,8 +16,10 @@ public class MarketOrders {
     @Autowired
     private SqlErrors sqlError = new SqlErrors();
 
-    public Object createOrder(MarketOrderDto order) {
-        Connection connection = ConnectionClass.getConnection();
+    public Object createOrder(MarketOrderDto order , Connection connection) {
+
+        System.out.println(order.getMarketId());
+
         PreparedStatement preparedStatement = null;
         try {
             connection.setAutoCommit(false);
@@ -25,12 +27,13 @@ public class MarketOrders {
             preparedStatement.setInt(1, order.getOrderId());
             preparedStatement.setInt(2, order.getMarketId());
             preparedStatement.executeUpdate();
-            connection.commit();
         } catch (SQLException e) {
-            System.out.print(e.getMessage());
-            return sqlError.createDataErrors(e.getErrorCode(),"");
+            System.out.println("createOrder");
+            System.out.print(e.getMessage()+"  2");
+            ConnectionClass.rollbackConnection(connection);
+            return sqlError.createDataErrors(e.getErrorCode(),e.getMessage());
         } finally {
-            ConnectionClass.closeConnection(connection, preparedStatement);
+            ConnectionClass.closeConnection(null, preparedStatement);
         }
         return order;
     }

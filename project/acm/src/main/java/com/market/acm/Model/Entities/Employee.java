@@ -17,6 +17,12 @@ public class Employee {
         this.employee_id = employee_id;
     }
 
+    public Employee(int employee_id, String employee_name, String email) {
+        this.email = email;
+        this.employee_name = employee_name;
+        this.employee_id = employee_id;
+    }
+
     public Employee() {
     }
 

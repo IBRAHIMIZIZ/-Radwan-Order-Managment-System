@@ -155,25 +155,7 @@ public class AdminService {
         return result.result(order);
     }
 
-    public Object getSumTotalForAllMarkets() {
-        Connection connection = ConnectionClass.getConnection();
-        PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        ArrayList<MarketsTotalSales> marketsTotalSales = new ArrayList<>();
-        try {
-            preparedStatement = connection.prepareStatement(MarketRepository.getSumTotalForAllMarkets);
-            resultSet = preparedStatement.executeQuery();
-            while (resultSet.next())
-                marketsTotalSales.add(new MarketsTotalSales(resultSet.getInt("market_id"), resultSet.getFloat("total"), resultSet.getString("market_name")));
-            return marketsTotalSales;
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
-            ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
-        }
-    }
+
 
     public Object getMarketEmployee(String marketName) {
         return new MarketService().getAllEmployeesByMarket(marketName);

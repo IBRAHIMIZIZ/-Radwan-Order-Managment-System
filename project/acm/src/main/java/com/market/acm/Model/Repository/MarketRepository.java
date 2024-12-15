@@ -1,7 +1,8 @@
 package com.market.acm.Model.Repository;
 
 public class MarketRepository {
-    public static final String createMarket = "insert into market values(null,?)";
+    public static final String createMarket = "insert into market values(null,?,?,?)";
+    public static final String addMarketEmployee = "insert into market_employee values(null,?,?)";
     public static final String addMarketManger = "insert into market_manager values(?,?,?)";
     public static final String sellProduct = "update market_storage set quantity = quantity - ? where product_id=? and market_id = ?";
     public static final String checkQuantity = "select quantity from market_storage where product_id=? and market_id = ?";
@@ -18,4 +19,19 @@ public class MarketRepository {
     public static final String getSumTotal = "SELECT SUM(s.total) AS total_sum FROM sales s JOIN market_sales ms ON s.sale_id = ms.sale_id WHERE ms.market_id = ?";
     public static final String getSumTotalForAllMarkets = "SELECT m.market_name, m.market_id, SUM(s.total) AS total FROM market_sales ms JOIN sales s ON ms.sale_id = s.sale_id JOIN market m ON ms.market_id = m.market_id GROUP BY m.market_name, m.market_id";
     public static final String getAllMarkets = "select market_id, market_name, city from market";
+    public static final  String getGetAllMarketsWithManger = """
+                SELECT 
+                    m.market_id, 
+                    m.market_name, 
+                    m.city, 
+                    mm.emp_id, 
+                    e.* 
+                FROM 
+                    market m 
+                JOIN 
+                    market_manager mm ON m.market_id = mm.market_id 
+                JOIN 
+                    employee e ON mm.emp_id = e.employee_id;
+                """;
+
 }

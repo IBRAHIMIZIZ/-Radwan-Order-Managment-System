@@ -5,6 +5,7 @@ import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
 import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Service.AdminService;
+import com.market.acm.Service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +15,9 @@ import org.springframework.web.bind.annotation.*;
 public class Admin {
     @Autowired
     private AdminService adminService = new AdminService(); // 9 ->20   20
+
+    @Autowired
+    private EmployeeService employeeService = new EmployeeService();
 
     @PostMapping(path = "/save-user")
     public Object saveUser(@RequestBody EmployeeReqDTO emp) {
@@ -47,5 +51,10 @@ public class Admin {
     public Object getMarkets() {
         return this.adminService.getMarkets();
     }
+
+
+
+
+
 
 }

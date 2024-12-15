@@ -29,4 +29,9 @@ public class EmployeeController {
         return this.employeeService.forgetPassword(forGetPassword);
     }
 
+    @GetMapping(path = "/get-all-employees")
+    public Object getAllEmployees() {
+        return this.employeeService.getAllEmployee();
+    }
+
 }

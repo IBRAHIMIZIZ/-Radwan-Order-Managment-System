@@ -1,27 +1,26 @@
 package com.market.acm.Service;
 
-import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
-import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
-import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
-import com.market.acm.Model.DTO.MarketDto.SellReq;
+import com.market.acm.Model.DTO.MarketDto.*;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.Entities.Employee;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Mapper.MarketReqToMarket;
 import com.market.acm.Model.Repository.EmployeeRepository;
-import com.market.acm.Model.Repository.ManagerRepository;
 import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Model.Repository.OrderRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Utilities.Hashing;
+import com.market.acm.Utilities.PasswordGenerator;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -44,24 +43,30 @@ public class MarketService {
     private SqlErrors sqlError = new SqlErrors();
 
     private Logger logger = LoggerFactory.getLogger(SQLException.class);
+    @Qualifier("handlerExceptionResolver")
+    @Autowired
+    private HandlerExceptionResolver handlerExceptionResolver;
 
 
-    public Object saveMarket(MarketReqDto marketReqDto) {
+    public Object saveMarket(SaveMarketDto data) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
-        Market market = new MarketReqToMarket().reqToMarket(marketReqDto);
+        Market market = new MarketReqToMarket().reqToMarket(data);
+        market.setPassword(PasswordGenerator.generatePassword());
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(MarketRepository.createMarket, Statement.RETURN_GENERATED_KEYS);
-            preparedStatement.setString(1, market.getCity());
+            preparedStatement.setString(1,market.getMarket_name());
+            preparedStatement.setString(2, Hashing.hashPassword(market.getPassword()));
+            preparedStatement.setString(3, market.getCity());
             preparedStatement.executeUpdate();
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 market.setMarket_id(resultSet.getInt(1));
                 Object status = initializingMarket(market.getMarket_id(), connection);
                 connection.commit();
-                if (status instanceof SQLException)
+                if (status instanceof SqlErrors)
                     return status;
             }
         } catch (SQLException e) {
@@ -240,17 +245,21 @@ public class MarketService {
         ArrayList<Market> allMarket = new ArrayList<>();
         try {
             connection.setAutoCommit(false);
-            preparedStatement = connection.prepareStatement(MarketRepository.getAllMarkets);
+            preparedStatement = connection.prepareStatement(MarketRepository.getGetAllMarketsWithManger);
             resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 allMarket.add(new Market(
-                        resultSet.getInt("market_id"),
-                        resultSet.getString("market_name"),
-                        resultSet.getString("city")
-                ));
+                                resultSet.getInt("market_id"),
+                                resultSet.getString("market_name"),
+                                resultSet.getString("city"), new Employee(
+                                resultSet.getInt("emp_id"),
+                                resultSet.getString("name"),
+                                resultSet.getString("email")
+
+                )));
             }
             connection.commit();
-            if (allMarket.size()>0)
+            if (allMarket.size() > 0)
                 return ResponseEntity.ok(allMarket);
             else
                 return ResponseEntity.notFound().build();
@@ -262,6 +271,7 @@ public class MarketService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
     }
+
     public Object getAllEmployeesByMarket(String marketName) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
@@ -283,7 +293,7 @@ public class MarketService {
             connection.commit();
             if (allEmployees.size() > 0) {
                 return result.result(allEmployees);
-            }else
+            } else
                 return ResponseEntity.badRequest().body("market not found");
 
         } catch (SQLException e) {
@@ -294,4 +304,21 @@ public class MarketService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
     }
+    public Object addMarketManger(AddMarketEmployee data){
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = connection.prepareStatement(MarketRepository.addMarketEmployee);
+        }catch (SQLException e){
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        }finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+        return null;
+    }
+
+
 }
