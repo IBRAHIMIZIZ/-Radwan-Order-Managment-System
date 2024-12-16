@@ -3,6 +3,7 @@ package com.market.acm.Service;
 import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
 import com.market.acm.Model.DTO.MarketDto.MarketsTotalSales;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
+import com.market.acm.Model.DTO.SalesDto.TotalSales;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Sales;
 import com.market.acm.Model.Repository.MarketRepository;
@@ -132,7 +133,7 @@ public class SalesService {
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement, resultSet);
         }
-        return this.sqlError.createDataErrors(0, "");
+        return this.sqlError.createDataErrors(0, "sale is not found");
     }
 
     public Object updateSales(Connection connection, SalesReq salesReqDto) {
@@ -147,21 +148,21 @@ public class SalesService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+            return this.sqlError.createDataErrors(e.getErrorCode(), "updateSales");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement);
         }
         return salesReqDto;
     }
 
-    public Object getMarketSales(MarketReqDto marketReqDto) {
+    public Object getMarketSales(int market_id) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         ArrayList<Sales> sales = new ArrayList<>();
         try {
             preparedStatement = connection.prepareStatement(MarketRepository.getAllSalesByMarketId);
-            preparedStatement.setInt(1, marketReqDto.getMarket_id());
+            preparedStatement.setInt(1, market_id);
             resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 sales.add(new Sales(
@@ -181,19 +182,22 @@ public class SalesService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
+
         return sales;
     }
 
-    public Object getSumTotal(MarketReqDto marketReqDto) {
+    public Object getSumTotal(int market_id) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         try {
             preparedStatement = connection.prepareStatement(MarketRepository.getSumTotal);
-            preparedStatement.setInt(1, marketReqDto.getMarket_id());
+            preparedStatement.setInt(1, market_id);
             resultSet = preparedStatement.executeQuery();
-            if (resultSet.next())
-                return resultSet.getFloat("total_sum");
+            if (resultSet.next()){
+               return new TotalSales(resultSet.getFloat("total_sum"));
+            }
+
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
@@ -202,6 +206,26 @@ public class SalesService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
         return sqlError.createDataErrors(0, "");
+    }
+
+    public Object getSumTotalForAllMarkets() {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<MarketsTotalSales> marketsTotalSales = new ArrayList<>();
+        try {
+            preparedStatement = connection.prepareStatement(MarketRepository.getSumTotalForAllMarkets);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next())
+                marketsTotalSales.add(new MarketsTotalSales(resultSet.getInt("market_id"), resultSet.getFloat("total"), resultSet.getString("market_name")));
+            return marketsTotalSales;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
     }
 
 }

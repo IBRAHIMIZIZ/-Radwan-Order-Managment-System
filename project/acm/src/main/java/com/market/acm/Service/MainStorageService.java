@@ -10,6 +10,7 @@ import com.market.acm.Valdtion.Errors.SqlErrors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
@@ -24,29 +25,15 @@ public class MainStorageService {
     @Autowired
     private SqlErrors sqlErrors = new SqlErrors();
 
-    public Object restock(MainStorageReqDto data) {
+    public Object restock(int product_id, int quantity) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        int id = -1;
         try {
             connection.setAutoCommit(false);
-            preparedStatement = connection.prepareStatement(StorageRepository.findProduct);
-            preparedStatement.setString(1, data.getName());
-            preparedStatement.setString(2, data.getCategory());
-            preparedStatement.setString(3, data.getBrand());
-            resultSet = preparedStatement.executeQuery();
-            if (resultSet.next()) {
-                id = resultSet.getInt("product_id");
-            }
-            if (id != -1) ;
-            {
-                preparedStatement.close();
-                preparedStatement = connection.prepareStatement(StorageRepository.addQuantity);
-                preparedStatement.setInt(1, data.getQuantity());
-                preparedStatement.setInt(2, id);
-                preparedStatement.executeUpdate();
-            }
+            preparedStatement = connection.prepareStatement(StorageRepository.addQuantity);
+            preparedStatement.setInt(1, quantity);
+            preparedStatement.setInt(2, product_id);
+            preparedStatement.executeUpdate();
             connection.commit();
         } catch (SQLException e) {
             ConnectionClass.rollbackConnection(connection);
@@ -56,32 +43,17 @@ public class MainStorageService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
-        return true;
+        return ResponseEntity.ok("product restocked successfully ");
     }
 
-    public Object deleteProduct(MainStorageReqDto data) {
+    public Object deleteProduct(int product_id) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        int id = -1;
         try {
             connection.setAutoCommit(false);
-            preparedStatement = connection.prepareStatement(StorageRepository.findProduct);
-            preparedStatement.setString(1, data.getName());
-            preparedStatement.setString(2, data.getCategory());
-            preparedStatement.setString(3, data.getBrand());
-            resultSet = preparedStatement.executeQuery();
-            if (resultSet.next()) {
-                id = resultSet.getInt("product_id");
-            }
-            System.out.println(id);
-            if (id != -1) ;
-            {
-                preparedStatement.close();
-                preparedStatement = connection.prepareStatement(StorageRepository.deleteProduct);
-                preparedStatement.setInt(1, id);
-                preparedStatement.executeUpdate();
-            }
+            preparedStatement = connection.prepareStatement(StorageRepository.deleteProduct);
+            preparedStatement.setInt(1, product_id);
+            preparedStatement.executeUpdate();
             connection.commit();
         } catch (SQLException e) {
             logger.error("Main Storage Service");
@@ -90,7 +62,7 @@ public class MainStorageService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
-        return true;
+        return ResponseEntity.ok("Product deleted successfully");
     }
 
     public Object getAllMainStorageProducts() {
@@ -171,6 +143,7 @@ public class MainStorageService {
     public Object addNewProduct(Main_Storage product) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
+        System.out.println(product);
         ResultSet resultSet = null;
         Object status = new Object();
         try {
@@ -186,12 +159,15 @@ public class MainStorageService {
             if (resultSet.next()) {
                 product.setProduct_id(resultSet.getInt(1));
                 System.out.println(product.getProduct_id());
+                status = initializingNewProduct(connection, product);
+                connection.commit();
+                if (status instanceof SQLException)
+                    return this.sqlErrors.createDataErrors(((SQLException) status).getErrorCode(), "");
+            } else {
+                ConnectionClass.rollbackConnection(connection);
+                connection.commit();
+                return sqlErrors.createDataErrors(0, "no product added");
             }
-            status = initializingNewProduct(connection, product);
-            connection.commit();
-            if (status instanceof SQLException)
-                return this.sqlErrors.createDataErrors(((SQLException) status).getErrorCode(), "");
-
         } catch (SQLException e) {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
@@ -263,7 +239,7 @@ public class MainStorageService {
         } catch (SQLException e) {
             logger.error("Main Storage Service");
             logger.error("Error in get Price  {} : ", e.getMessage());
-            return e;
+            return sqlErrors.createDataErrors(e.getErrorCode(), "no price found ");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement, resultSet);
         }

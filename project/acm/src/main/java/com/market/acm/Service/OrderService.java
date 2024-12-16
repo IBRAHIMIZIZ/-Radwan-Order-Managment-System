@@ -27,6 +27,7 @@ public class OrderService {
     private Result result = new Result();
 
     public Object requestOrder(RequestOrder order) {
+        System.out.println(order.getMarketId());
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
@@ -44,16 +45,15 @@ public class OrderService {
                 orderId = resultSet.getInt(1);
                 marketOrder.setOrderId(orderId);
                 marketOrder.setMarketId(order.getMarketId());
+                Object temp = this.marketOrders.createOrder(marketOrder, connection);
                 connection.commit();
-                return this.marketOrders.createOrder(marketOrder);
-            } else {
-                connection.commit();
-                deleteRequestedOrder(orderId);
+                return temp;
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            System.out.println("requestOrder");
+            System.out.println(e.getMessage() + "");
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return sqlError.createDataErrors(e.getErrorCode(), "create order");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }

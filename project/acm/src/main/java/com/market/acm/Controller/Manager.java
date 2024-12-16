@@ -12,14 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin
 public class Manager {
     @Autowired
-    private OrderService orderService = new OrderService();
-    @Autowired
     private ManagerService managerService = new ManagerService();
-
-    @PostMapping(path = "/requestOrder")
-    public Object requestOrder(@RequestBody RequestOrder order ){
-        return this.orderService.requestOrder(order);
-    }
 
     @PostMapping(path = "/check-identity")
     public Object checkIdentity(@RequestBody MangerCheckIdentity identity){

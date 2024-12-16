@@ -1,11 +1,9 @@
 package com.market.acm.Controller;
 
+import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Service.MainStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RequestMapping(path = "/main-storage")
 @RestController
@@ -17,5 +15,20 @@ public class MainStorage {
     @GetMapping(path = "/get-all-products")
     public Object getAllProducts() {
         return this.mainStorage.getAllMainStorageProducts();
+    }
+
+    @GetMapping(path = "/restock")
+    public Object restock(@RequestParam int productId, @RequestParam int quantity) {
+        return this.mainStorage.restock(productId, quantity);
+    }
+
+    @GetMapping(path = "/delete")
+    public Object restock(@RequestParam int productId) {
+        return this.mainStorage.deleteProduct(productId);
+    }
+
+    @PostMapping(path = "/add-product")
+    public Object addProduct(@RequestBody Main_Storage product) {
+        return this.mainStorage.addNewProduct(product);
     }
 }
