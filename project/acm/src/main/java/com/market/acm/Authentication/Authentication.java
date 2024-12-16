@@ -38,7 +38,7 @@ public class Authentication {
         if (role.equals(response.getRole()))
             return ResponseEntity.ok().body(response);
         else
-            return ResponseEntity.notFound().build();// //ACM@Y3TUNwounDcopEgr
+            return ResponseEntity.notFound().build(); //ACM@Y3TUNwounDcopEgr
     }
 
     public ResponseEntity<EmpLoginResponse> managerPage(EmpLoginResponse response) {
@@ -46,7 +46,7 @@ public class Authentication {
         if (role.equals(response.getRole()))
             return ResponseEntity.ok().body(response);
         else
-            return ResponseEntity.notFound().build();// //ACM@Y3TUNwounDcopEgr
+            return ResponseEntity.notFound().build(); //ACM@Y3TUNwounDcopEgr
     }
 
     public ResponseEntity<?> marketPage(MarketLoginResponse response) {
