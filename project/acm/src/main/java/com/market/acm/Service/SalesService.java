@@ -3,6 +3,7 @@ package com.market.acm.Service;
 import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
 import com.market.acm.Model.DTO.MarketDto.MarketsTotalSales;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
+import com.market.acm.Model.DTO.SalesDto.SalesResDto;
 import com.market.acm.Model.DTO.SalesDto.TotalSales;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Sales;
@@ -194,8 +195,8 @@ public class SalesService {
             preparedStatement = connection.prepareStatement(MarketRepository.getSumTotal);
             preparedStatement.setInt(1, market_id);
             resultSet = preparedStatement.executeQuery();
-            if (resultSet.next()){
-               return new TotalSales(resultSet.getFloat("total_sum"));
+            if (resultSet.next()) {
+                return new TotalSales(resultSet.getFloat("total_sum"));
             }
 
         } catch (SQLException e) {
@@ -228,4 +229,48 @@ public class SalesService {
         }
     }
 
+    public Object getSaleRecordByMarketNameAndProductName(SalesReq salesReq) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        SalesResDto salesResDto = null;
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(MarketRepository.getSaleRecordByMarketNameAndProductName);
+            preparedStatement.setString(1, salesReq.getMarketName());
+            preparedStatement.setString(2, salesReq.getProductName());
+            resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                salesResDto = new SalesResDto(
+                        resultSet.getInt("sale_id"),
+                        resultSet.getInt("product_id"),
+                        resultSet.getString("category"),
+                        resultSet.getString("brand"),
+                        resultSet.getString("name"),
+                        resultSet.getInt("quantity"),
+                        resultSet.getFloat("total")
+                );
+            }
+            connection.commit();
+            if (salesResDto == null)
+                return sqlError.createDataErrors(0, "sale is not found");
+            return salesResDto;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+    }
+
+    public static void main(String args[]) {
+        SalesReq salesReq = new SalesReq();
+        salesReq.setMarketName("cyka");
+        salesReq.setProductName("xxx");
+        SalesService test = new SalesService();
+        SalesResDto salesResDto = (SalesResDto) test.getSaleRecordByMarketNameAndProductName(salesReq);
+        System.out.println(salesResDto);
+
+    }
 }
