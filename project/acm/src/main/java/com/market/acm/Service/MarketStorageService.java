@@ -121,7 +121,7 @@ public class MarketStorageService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), " decreaseMarketStorage");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement);
         }

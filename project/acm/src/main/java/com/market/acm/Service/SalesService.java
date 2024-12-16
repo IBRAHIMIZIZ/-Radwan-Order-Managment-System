@@ -133,7 +133,7 @@ public class SalesService {
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement, resultSet);
         }
-        return this.sqlError.createDataErrors(0, "");
+        return this.sqlError.createDataErrors(0, "sale is not found");
     }
 
     public Object updateSales(Connection connection, SalesReq salesReqDto) {
@@ -148,7 +148,7 @@ public class SalesService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+            return this.sqlError.createDataErrors(e.getErrorCode(), "updateSales");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement);
         }
@@ -182,6 +182,7 @@ public class SalesService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
+
         return sales;
     }
 

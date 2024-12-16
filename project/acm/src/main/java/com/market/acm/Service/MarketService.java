@@ -57,7 +57,7 @@ public class MarketService {
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(MarketRepository.createMarket, Statement.RETURN_GENERATED_KEYS);
-            preparedStatement.setString(1,market.getMarket_name());
+            preparedStatement.setString(1, market.getMarket_name());
             preparedStatement.setString(2, Hashing.hashPassword(market.getPassword()));
             preparedStatement.setString(3, market.getCity());
             preparedStatement.executeUpdate();
@@ -143,7 +143,6 @@ public class MarketService {
 
     public Object sell(SellReq sellReq) {
         SalesReq salesReqDto = new SalesReq(sellReq.getMarketId(), sellReq.getQuantity(), sellReq.getProductId()); //int marketId , int quantity , int productId
-        System.out.println(salesReqDto);
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
@@ -160,7 +159,7 @@ public class MarketService {
                 if (status instanceof Boolean) {
                     boolean temp = (boolean) status;
                     if (!temp) {
-                        return sqlError.createDataErrors(0, ""); // Unavailable quantity
+                        return sqlError.createDataErrors(0, "Unavailable quantity"); // Unavailable quantity
                     }
                 } else {
                     return status;
@@ -182,7 +181,6 @@ public class MarketService {
             } else {
                 return status;
             }
-
             connection.commit();
         } catch (SQLException e) {
             System.out.println(e.getMessage());
@@ -191,6 +189,7 @@ public class MarketService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
+        System.out.println(salesReqDto);
         return salesReqDto;
 
     }
@@ -249,12 +248,12 @@ public class MarketService {
             resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 allMarket.add(new Market(
-                                resultSet.getInt("market_id"),
-                                resultSet.getString("market_name"),
-                                resultSet.getString("city"), new Employee(
-                                resultSet.getInt("emp_id"),
-                                resultSet.getString("name"),
-                                resultSet.getString("email")
+                        resultSet.getInt("market_id"),
+                        resultSet.getString("market_name"),
+                        resultSet.getString("city"), new Employee(
+                        resultSet.getInt("emp_id"),
+                        resultSet.getString("name"),
+                        resultSet.getString("email")
 
                 )));
             }
@@ -304,17 +303,18 @@ public class MarketService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
     }
-    public Object addMarketManger(AddMarketEmployee data){
+
+    public Object addMarketManger(AddMarketEmployee data) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         try {
             preparedStatement = connection.prepareStatement(MarketRepository.addMarketEmployee);
-        }catch (SQLException e){
+        } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
             return this.sqlError.createDataErrors(e.getErrorCode(), "");
-        }finally {
+        } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
         return null;
