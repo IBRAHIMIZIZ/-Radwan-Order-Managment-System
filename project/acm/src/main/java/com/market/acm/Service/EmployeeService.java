@@ -211,7 +211,9 @@ public class EmployeeService {
                         resultSet.getString("name"),
                         resultSet.getString("birthday"),
                         resultSet.getString("email"),
-                        resultSet.getString("role")));
+                        resultSet.getString("role"),
+                        resultSet.getBoolean("assigned_to_market")
+                ));
             }
             connection.commit();
             return allEmployees;
@@ -224,9 +226,32 @@ public class EmployeeService {
         }
     }
 
-
-
-
-
-
+    public Object getUnassignedEmployees() {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<Employee> allEmployees = new ArrayList<>();
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(EmployeeRepository.getUnassignedEmployees);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                allEmployees.add(new Employee(
+                        resultSet.getInt("employee_id"),
+                        resultSet.getString("name"),
+                        resultSet.getString("birthday"),
+                        resultSet.getString("email"),
+                        resultSet.getString("role")
+                ));
+            }
+            connection.commit();
+            return allEmployees;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+    }
 }

@@ -1,4 +1,4 @@
-package com.market.acm.Service;
+package com.market.acm.Model.DTO.MarketDto;
 
 public class SaveMarketDto {
 

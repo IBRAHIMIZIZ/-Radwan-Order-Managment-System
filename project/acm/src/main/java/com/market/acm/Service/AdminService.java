@@ -1,17 +1,18 @@
 package com.market.acm.Service;
 
+import com.market.acm.Controller.Order;
+import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
 import com.market.acm.Model.DTO.MarketDto.MarketsTotalSales;
+import com.market.acm.Model.DTO.OrderDto.RequestOrder;
 import com.market.acm.Model.DTO.OrderDto.ReviewedOrderDto;
-import com.market.acm.Model.DTO.UserDto.AdminReqDTO;
-import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
-import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
-import com.market.acm.Model.DTO.UserDto.ManagerReqDTO;
+import com.market.acm.Model.DTO.UserDto.*;
 import com.market.acm.Model.Entities.Admin;
 import com.market.acm.Model.Entities.Employee;
 import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Model.Mapper.AdminReqToAdmin;
 import com.market.acm.Model.Repository.AdminRepository;
+import com.market.acm.Model.Repository.EmployeeRepository;
 import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
@@ -109,7 +110,7 @@ public class AdminService {
         PreparedStatement preparedStatement = null;
         String response = agree == 1 ? "Accepted" : "Rejected";
         if (agree == 1) {
-            if (MainStorageService.checkQuantity(order.getProduct_id(), quantity)) {
+            if (new MainStorageService().checkQuantity(order.getProduct_id(), quantity)) {
                 try {
                     connection.setAutoCommit(false);
                     new MarketStorageService().increaseMarketStorage(connection, order);
@@ -156,13 +157,62 @@ public class AdminService {
     }
 
 
-
     public Object getMarketEmployee(String marketName) {
         return new MarketService().getAllEmployeesByMarket(marketName);
     }
 
     public Object getMarkets() {
         return new MarketService().getAllMarkets();
+    }
+
+    public Object assignEmployeeToMarket(AssigneEmployeeDto assigneEmployeeDto) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(AdminRepository.assignEmployeeToMarket);
+            preparedStatement.setInt(1, assigneEmployeeDto.getMarketId());
+            preparedStatement.setInt(2, assigneEmployeeDto.getEmployeeId());
+            preparedStatement.executeUpdate();
+            preparedStatement = connection.prepareStatement(EmployeeRepository.assignEmployeeToMarket);
+            preparedStatement.setInt(1, assigneEmployeeDto.getEmployeeId());
+            preparedStatement.executeUpdate();
+            connection.commit();
+            return assigneEmployeeDto;
+        } catch (SQLException exception) {
+            logger.error("Admin Service");
+            logger.error("Error Assigning Employee to Market {} : ", exception.getMessage());
+            return sqlError.createDataErrors(exception.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement);
+        }
+    }
+
+    public Object getAllMarketsWithoutManager() {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<Market> markets = new ArrayList<>();
+
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(MarketRepository.getAllMarketsWithoutManager);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                markets.add(new Market(
+                        resultSet.getInt("market_id"),
+                        resultSet.getString("market_name"),
+                        resultSet.getString("city")));
+            }
+            connection.commit();
+            return markets;
+        } catch (SQLException exception) {
+            logger.error("Admin Service");
+            logger.error("Error Getting All Markets Without Manager {} : ", exception.getMessage());
+            return sqlError.createDataErrors(exception.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
     }
 
 }

@@ -10,7 +10,7 @@ public class Market {
 
     private String city;
 
-    private String password ;
+    private String password;
 
     private Employee MarketManger;
 
@@ -18,11 +18,17 @@ public class Market {
         this.market_id = market_id;
     }
 
-    public Market(int market_id, String market_name, String city , Employee MarketManger) {
+    public Market(int market_id, String market_name, String city, Employee MarketManger) {
         this.market_id = market_id;
         this.market_name = market_name;
         this.city = city;
         this.MarketManger = MarketManger;
+    }
+
+    public Market(int market_id, String market_name, String city) {
+        this.market_id = market_id;
+        this.market_name = market_name;
+        this.city = city;
     }
 
     public String toString() {

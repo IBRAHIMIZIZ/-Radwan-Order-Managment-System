@@ -1,6 +1,5 @@
 package com.market.acm.Service;
 
-import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Orders;
@@ -42,7 +41,7 @@ public class MarketStorageService {
         } catch (SQLException e) {
             System.out.println("Market Storage Service");
             logger.error("Error in check Product Quantity  {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement, resultSet);
         }
@@ -67,7 +66,7 @@ public class MarketStorageService {
             System.out.println("Market Storage Service");
             logger.error("Error in initializing Market Storage {} : ", e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         }
 
     }
@@ -87,7 +86,7 @@ public class MarketStorageService {
             ConnectionClass.rollbackConnection(connection);
             System.out.println("Market Storage Service");
             logger.error("Error in initializing New Product  {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         }
 
     }

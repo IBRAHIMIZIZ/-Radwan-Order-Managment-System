@@ -93,7 +93,7 @@ public class ManagerService {
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
-            return e;
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(null, preparedStatement, resultSet);
         }

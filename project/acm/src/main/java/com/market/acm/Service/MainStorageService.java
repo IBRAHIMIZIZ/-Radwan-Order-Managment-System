@@ -39,7 +39,7 @@ public class MainStorageService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
             logger.error("Error in restock  {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
@@ -88,7 +88,7 @@ public class MainStorageService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
             logger.error("Error in get All Main Storage Products  {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -111,7 +111,7 @@ public class MainStorageService {
         } catch (SQLException e) {
             logger.error("Main Storage Service");
             logger.error("Error in get Price  {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
@@ -119,7 +119,7 @@ public class MainStorageService {
         return new SQLException();
     }
 
-    public static boolean checkQuantity(int productId, int quantity) {
+    public boolean checkQuantity(int productId, int quantity) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
@@ -136,6 +136,9 @@ public class MainStorageService {
             logger.error("Main Storage Service");
             logger.error("Error in checkQuantity {} : ", exception.getMessage());
             ConnectionClass.rollbackConnection(connection);
+            return false;
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
         return false;
     }
@@ -288,7 +291,7 @@ public class MainStorageService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
             logger.error("Error in Updating Sales and Main Storage {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
@@ -310,7 +313,7 @@ public class MainStorageService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
             logger.error("Error in Updating Price {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }

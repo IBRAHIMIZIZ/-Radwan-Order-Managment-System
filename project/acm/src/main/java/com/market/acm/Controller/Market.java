@@ -3,7 +3,7 @@ package com.market.acm.Controller;
 import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
 import com.market.acm.Model.DTO.MarketDto.SellReq;
 import com.market.acm.Service.MarketService;
-import com.market.acm.Service.SaveMarketDto;
+import com.market.acm.Model.DTO.MarketDto.SaveMarketDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 

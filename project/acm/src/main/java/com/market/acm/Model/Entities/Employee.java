@@ -8,6 +8,16 @@ public class Employee {
     private String birthday;
     private String password;
     private String role;
+    private boolean assigned_to_market;
+
+    public Employee(int employee_id, String employee_name, String birthday, String email, String role, boolean assigned_to_market) {
+        this.role = role;
+        this.birthday = birthday;
+        this.email = email;
+        this.employee_name = employee_name;
+        this.employee_id = employee_id;
+        this.assigned_to_market = assigned_to_market;
+    }
 
     public Employee(int employee_id, String employee_name, String birthday, String email, String role) {
         this.role = role;
@@ -15,6 +25,15 @@ public class Employee {
         this.email = email;
         this.employee_name = employee_name;
         this.employee_id = employee_id;
+        this.assigned_to_market = assigned_to_market;
+    }
+
+    public boolean isAssigned_to_market() {
+        return assigned_to_market;
+    }
+
+    public void setAssigned_to_market(boolean assigned_to_market) {
+        this.assigned_to_market = assigned_to_market;
     }
 
     public Employee(int employee_id, String employee_name, String email) {
@@ -91,7 +110,6 @@ public class Employee {
                 ", name='" + employee_name + '\'' +
                 ", email='" + email + '\'' +
                 ", birthdate='" + birthday + '\'' +
-                ", password='" + password + '\'' +
                 ", role='" + role + '\'' +
                 '}';
     }
