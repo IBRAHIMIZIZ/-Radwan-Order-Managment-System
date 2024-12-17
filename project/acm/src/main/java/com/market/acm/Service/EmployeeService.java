@@ -9,6 +9,7 @@ import com.market.acm.Model.Entities.Salary;
 import com.market.acm.Model.Mapper.EmployeeReqToEmployee;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Model.Repository.EmployeeRepository;
+import com.market.acm.Utilities.DataAndTime;
 import com.market.acm.Utilities.Hashing;
 import com.market.acm.Utilities.PasswordGenerator;
 import com.market.acm.Valdtion.Errors.SqlErrors;
@@ -42,7 +43,7 @@ public class EmployeeService {
         employee.setPassword(password);
         employee.setEmail(email);
         Object status = new Object();
-        salaryService salaryService = new salaryService();
+        SalaryService salaryService = new SalaryService();
         Salary salary = new Salary();
         salary.setTotalSalary(employeeReqDTO.getSalary());
         salary.setSalary(employeeReqDTO.getSalary());
