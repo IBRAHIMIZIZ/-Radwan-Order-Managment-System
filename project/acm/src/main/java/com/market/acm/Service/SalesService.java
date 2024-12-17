@@ -240,7 +240,7 @@ public class SalesService {
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(MarketRepository.getSaleRecordByMarketNameAndProductName);
-            preparedStatement.setString(1, salesReq.getMarketName());
+            preparedStatement.setInt(1, salesReq.getMarketId());
             preparedStatement.setString(2, salesReq.getProductName());
             resultSet = preparedStatement.executeQuery();
 

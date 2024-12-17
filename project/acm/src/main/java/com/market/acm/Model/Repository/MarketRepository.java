@@ -22,4 +22,6 @@ public class MarketRepository {
     public static final String getGetAllMarketsWithManger = "SELECT m.market_id, m.market_name, m.city, mm.emp_id, e.* FROM market m JOIN market_manager mm ON m.market_id = mm.market_id JOIN employee e ON mm.emp_id = e.employee_id;";
     public static final String getSaleRecordByMarketNameAndProductName = "SELECT s.* FROM sales AS s JOIN market_sales AS ms ON s.sale_id = ms.sale_id JOIN market AS m ON ms.market_id = m.market_id WHERE m.market_name = ? AND s.name = ?";
     public static final String getAllMarketsWithoutManager = "SELECT market_id, market_name, city FROM market AS m WHERE NOT EXISTS (SELECT 1 FROM market_manager AS mm WHERE mm.market_id = m.market_id)";
+    public static final String getSaleRecordByMarketNameAndProductName = "SELECT s.* FROM sales AS s JOIN market_sales AS ms ON s.sale_id = ms.sale_id JOIN market AS m ON ms.market_id = m.market_id WHERE m.market_id = ? AND s.name = ?;";
+
 }

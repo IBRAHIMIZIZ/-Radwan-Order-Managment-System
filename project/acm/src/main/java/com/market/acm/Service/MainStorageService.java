@@ -132,9 +132,9 @@ public class MainStorageService {
                 return resultSet.getInt(1) >= quantity;
             }
             connection.commit();
-        } catch (SQLException exception) {
+        } catch (SQLException e) {
             logger.error("Main Storage Service");
-            logger.error("Error in checkQuantity {} : ", exception.getMessage());
+            logger.error("Error in checkQuantity {} : ", e.getMessage());
             ConnectionClass.rollbackConnection(connection);
             return false;
         } finally {
@@ -206,7 +206,7 @@ public class MainStorageService {
                     if (status instanceof SQLException)
                         return this.sqlErrors.createDataErrors(((SQLException) status).getErrorCode(), "");
                     else
-                        return null;
+                        return this.sqlErrors.createDataErrors(0, "no product added");
                 }
             }
         }
