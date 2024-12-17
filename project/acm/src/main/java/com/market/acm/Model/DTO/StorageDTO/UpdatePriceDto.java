@@ -4,6 +4,11 @@ public class UpdatePriceDto {
     private int productId;
 
     private float price;
+    public UpdatePriceDto(int productId, float price) {
+        this.productId = productId;
+        this.price = price;
+    }
+    public UpdatePriceDto() {}
 
     public float getPrice() {
         return price;

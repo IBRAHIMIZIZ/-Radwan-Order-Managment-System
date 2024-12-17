@@ -85,8 +85,6 @@ public class AdminService {
             } else {
                 return ResponseEntity.status(202).body(admin);
             }
-
-
         } catch (SQLException e) {
             logger.error("Admin Service");
             logger.error("Error in login  {} : ", e.getMessage());

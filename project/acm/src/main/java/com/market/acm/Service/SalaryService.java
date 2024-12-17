@@ -1,9 +1,8 @@
 package com.market.acm.Service;
 
-import com.market.acm.Model.DTO.SalesDto.SalesReq;
-import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
+import com.market.acm.Model.DTO.SalayerDto.SalaryResponse;
 import com.market.acm.Model.Entities.Employee;
-import com.market.acm.Model.Entities.Salary;
+import com.market.acm.Model.Repository.SalaryRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
 import com.market.acm.Valdtion.Result;
@@ -12,10 +11,12 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 
 @Service
-public class salaryService {
+public class SalaryService {
 
     @Autowired
     private SqlErrors sqlErrors = new SqlErrors();
@@ -56,7 +57,7 @@ public class salaryService {
             if (status == 1)
                 return bonus;
             else
-                return this.sqlErrors.createDataErrors(1,"");
+                return this.sqlErrors.createDataErrors(1, "");
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
@@ -81,7 +82,7 @@ public class salaryService {
             if (status == 1)
                 return deduction;
             else
-                return this.sqlErrors.createDataErrors(1,"");
+                return this.sqlErrors.createDataErrors(1, "");
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
@@ -101,7 +102,7 @@ public class salaryService {
             if (preparedStatement.executeUpdate() == 1)
                 return salary;
             else
-                return this.sqlErrors.createDataErrors(1,"");
+                return this.sqlErrors.createDataErrors(1, "");
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
@@ -111,8 +112,40 @@ public class salaryService {
         }
     }
 
-    public static void main(String[] args) {
+    public Object getSalaries(int MarketId) {
+        PreparedStatement preparedStatement = null;
+        Connection connection = ConnectionClass.getConnection();
+        ResultSet resultSet = null;
+        ArrayList<SalaryResponse> salaries = new ArrayList<>();
+        ;
+        try {
+            preparedStatement = connection.prepareStatement(SalaryRepository.getSalaryByMarketId);
+            preparedStatement.setInt(1, MarketId);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                salaries.add(new SalaryResponse(resultSet.getInt("employee_id"),
+                        resultSet.getFloat("total"),
+                        resultSet.getFloat("deduction"),
+                        resultSet.getFloat("bonus"),
+                        resultSet.getFloat("salary"),
+                        resultSet.getString("name")
+                ));
+            }
+            if (salaries.size() >1)
+                return this.result.result(salaries);
 
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
+        }
+        return sqlErrors.createDataErrors(0, "");
+    }
+
+
+    public static void main(String[] args) {
+        SalaryService salaryService = new SalaryService();
+        System.out.println(salaryService.getSalaries(74));;
     }
 
 
