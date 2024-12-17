@@ -9,6 +9,7 @@ import com.market.acm.Model.Entities.Salary;
 import com.market.acm.Model.Mapper.EmployeeReqToEmployee;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Model.Repository.EmployeeRepository;
+import com.market.acm.Utilities.DataAndTime;
 import com.market.acm.Utilities.Hashing;
 import com.market.acm.Utilities.PasswordGenerator;
 import com.market.acm.Valdtion.Errors.SqlErrors;
@@ -179,7 +180,12 @@ public class EmployeeService {
                 response.setEmployee_name(resultSet.getString("name"));
                 response.setEmail(resultSet.getString("email"));
                 response.setRole(resultSet.getString("role"));
-                response.setBirthday(resultSet.getString("birthday"));
+                Object status = DataAndTime.getDate(resultSet.getDate("birthday"));
+                if (status instanceof SqlErrors)
+                    return status;
+                else {
+                    response.setBirthday((String) status);
+                }
                 if (response.getRole().equals("admin"))
                     return new AdminService().adminLogin(response, connection);
                 else if (response.getRole().equals("manager"))
@@ -223,10 +229,6 @@ public class EmployeeService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
     }
-
-
-
-
 
 
 }

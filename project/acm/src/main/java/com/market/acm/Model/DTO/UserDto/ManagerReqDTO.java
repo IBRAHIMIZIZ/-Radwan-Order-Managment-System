@@ -1,10 +1,8 @@
 package com.market.acm.Model.DTO.UserDto;
 
-    public class ManagerReqDTO  {
+public class ManagerReqDTO {
 
     private int employeeId;
-
-    private int pincode;
 
     private int market_id;
 
@@ -14,14 +12,6 @@ package com.market.acm.Model.DTO.UserDto;
 
     public void setEmployeeId(int employeeId) {
         this.employeeId = employeeId;
-    }
-
-    public int getPincode() {
-        return pincode;
-    }
-
-    public void setPincode(int pincode) {
-        this.pincode = pincode;
     }
 
     public int getMarket_id() {

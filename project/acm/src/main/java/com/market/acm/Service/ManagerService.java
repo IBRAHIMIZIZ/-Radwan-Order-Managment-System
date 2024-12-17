@@ -42,8 +42,7 @@ public class ManagerService {
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(ManagerRepository.addManager);
-            preparedStatement.setInt(1, manager.getEmp_id());
-            preparedStatement.setInt(2, manger.getPincode());
+            preparedStatement.setInt(1, manager.getEmployee_id());
             preparedStatement.setInt(3, manger.getMarket_id());
             preparedStatement.executeUpdate();
             connection.commit();
@@ -56,14 +55,11 @@ public class ManagerService {
         return this.result.result(manager);
     }
 
-    public Object requestProduct(RequestOrder order) {
-        return this.orderService.requestOrder(order);
-    }
-
     public Object mangerLogin(EmpLoginResponse response, Connection connection) {
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
         Market_Manager manager = new MangerMapper().loginResponseToManager(response);
+        System.out.println(response.getBirthday());
         try {
             preparedStatement = connection.prepareStatement("select * from market_manager where emp_id=?");
             preparedStatement.setInt(1, response.getEmployee_id());

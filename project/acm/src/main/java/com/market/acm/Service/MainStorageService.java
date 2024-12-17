@@ -119,7 +119,7 @@ public class MainStorageService {
         return new SQLException();
     }
 
-    public static boolean checkQuantity(int productId, int quantity) {
+    public boolean checkQuantity(int productId, int quantity) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
@@ -132,9 +132,9 @@ public class MainStorageService {
                 return resultSet.getInt(1) >= quantity;
             }
             connection.commit();
-        } catch (SQLException exception) {
+        } catch (SQLException e) {
             logger.error("Main Storage Service");
-            logger.error("Error in checkQuantity {} : ", exception.getMessage());
+            logger.error("Error in checkQuantity {} : ", e.getMessage());
             ConnectionClass.rollbackConnection(connection);
         }
         return false;
@@ -203,7 +203,7 @@ public class MainStorageService {
                     if (status instanceof SQLException)
                         return this.sqlErrors.createDataErrors(((SQLException) status).getErrorCode(), "");
                     else
-                        return null;
+                        return this.sqlErrors.createDataErrors(0, "no product added");
                 }
             }
         }
@@ -288,7 +288,7 @@ public class MainStorageService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
             logger.error("Error in Updating Sales and Main Storage {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
@@ -310,7 +310,7 @@ public class MainStorageService {
             ConnectionClass.rollbackConnection(connection);
             logger.error("Main Storage Service");
             logger.error("Error in Updating Price {} : ", e.getMessage());
-            return e;
+            return this.sqlErrors.createDataErrors(e.getErrorCode(), "");
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }

@@ -84,8 +84,6 @@ public class AdminService {
             } else {
                 return ResponseEntity.status(202).body(admin);
             }
-
-
         } catch (SQLException e) {
             logger.error("Admin Service");
             logger.error("Error in login  {} : ", e.getMessage());
@@ -109,7 +107,7 @@ public class AdminService {
         PreparedStatement preparedStatement = null;
         String response = agree == 1 ? "Accepted" : "Rejected";
         if (agree == 1) {
-            if (MainStorageService.checkQuantity(order.getProduct_id(), quantity)) {
+            if (new MainStorageService().checkQuantity(order.getProduct_id(), quantity)) {
                 try {
                     connection.setAutoCommit(false);
                     new MarketStorageService().increaseMarketStorage(connection, order);
@@ -154,7 +152,6 @@ public class AdminService {
         }
         return result.result(order);
     }
-
 
 
     public Object getMarketEmployee(String marketName) {
