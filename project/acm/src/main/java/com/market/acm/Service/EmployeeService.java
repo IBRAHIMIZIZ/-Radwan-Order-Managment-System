@@ -43,7 +43,7 @@ public class EmployeeService {
         employee.setPassword(password);
         employee.setEmail(email);
         Object status = new Object();
-        salaryService salaryService = new salaryService();
+        SalaryService salaryService = new SalaryService();
         Salary salary = new Salary();
         salary.setTotalSalary(employeeReqDTO.getSalary());
         salary.setSalary(employeeReqDTO.getSalary());

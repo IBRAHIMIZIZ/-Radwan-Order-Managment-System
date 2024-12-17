@@ -1,8 +1,7 @@
 package com.market.acm.Model.Mapper;
 
-import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
 import com.market.acm.Model.Entities.Market;
-import com.market.acm.Service.SaveMarketDto;
+import com.market.acm.Model.DTO.MarketDto.SaveMarketDto;
 
 public class MarketReqToMarket {
 

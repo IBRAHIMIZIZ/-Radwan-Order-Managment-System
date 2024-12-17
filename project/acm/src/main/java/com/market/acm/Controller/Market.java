@@ -3,7 +3,7 @@ package com.market.acm.Controller;
 import com.market.acm.Model.DTO.MarketDto.MarketLoginDto;
 import com.market.acm.Model.DTO.MarketDto.SellReq;
 import com.market.acm.Service.MarketService;
-import com.market.acm.Service.SaveMarketDto;
+import com.market.acm.Model.DTO.MarketDto.SaveMarketDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +34,10 @@ public class Market {
     @GetMapping(path = "/market-employees")
     public Object getMarketEmployees(@RequestParam String market_name) {
         return this.marketService.getAllEmployeesByMarket(market_name);
+    }
+    @GetMapping(path = "/market-employees-id")
+    public Object getMarketEmployees(@RequestParam int market_id) {
+        return this.marketService.getAllEmployeesByMarketId(market_id);
     }
 
     @GetMapping(path = "/all")

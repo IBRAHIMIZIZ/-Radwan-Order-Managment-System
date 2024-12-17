@@ -303,6 +303,38 @@ public class MarketService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
     }
+    public Object getAllEmployeesByMarketId(int id) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<Employee> allEmployees = new ArrayList<>();
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(EmployeeRepository.getAllEmployeesByMarketId);
+            preparedStatement.setInt(1, id);
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                allEmployees.add(new Employee(
+                        resultSet.getInt("employee_id"),
+                        resultSet.getString("name"),
+                        resultSet.getString("birthday"),
+                        resultSet.getString("email"),
+                        resultSet.getString("role")));
+            }
+            connection.commit();
+            if (allEmployees.size() > 0) {
+                return result.result(allEmployees);
+            } else
+                return ResponseEntity.badRequest().body("market not found");
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
+    }
 
     public Object addMarketManger(AddMarketEmployee data) {
         Connection connection = ConnectionClass.getConnection();

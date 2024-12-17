@@ -9,4 +9,6 @@ public class EmployeeRepository {
     public static final String logIn = "SELECT * FROM employee WHERE email = ? AND password = ?";
     public static final String getAllEmployees = "SELECT employee_id, name, birthday, email, role FROM employee";
     public static final String getAllEmployeesByMarket = "SELECT e.employee_id, e.name, e.birthday, e.email, e.role FROM employee e JOIN market_employee me ON e.employee_id = me.emp_id JOIN market m ON me.market_id = m.market_id WHERE m.market_name = ?";
+    public static final String getAllEmployeesByMarketId = "SELECT e.employee_id, e.name, e.birthday, e.email, e.role FROM employee e JOIN market_employee me ON e.employee_id = me.emp_id JOIN market m ON me.market_id = m.market_id WHERE m.market_id = ?";
+
 }
