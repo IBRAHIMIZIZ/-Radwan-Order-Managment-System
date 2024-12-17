@@ -1,6 +1,5 @@
 package com.market.acm.Service;
 
-import com.market.acm.Model.DTO.MarketDto.MarketReqDto;
 import com.market.acm.Model.DTO.MarketDto.MarketsTotalSales;
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
 import com.market.acm.Model.DTO.SalesDto.SalesResDto;
@@ -11,9 +10,11 @@ import com.market.acm.Model.Repository.MarketRepository;
 import com.market.acm.Model.Repository.StorageRepository;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Valdtion.Errors.SqlErrors;
+import com.market.acm.Valdtion.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
@@ -26,6 +27,9 @@ public class SalesService {
 
     @Autowired
     private SqlErrors sqlError = new SqlErrors();
+
+    @Autowired
+    private Result result = new Result();
 
     public Object initializingMarketSales(Connection connection, int market_id, ArrayList<Integer> sale_ids) {
         PreparedStatement preparedStatement = null;
@@ -233,15 +237,15 @@ public class SalesService {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
-        SalesResDto salesResDto = null;
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(MarketRepository.getSaleRecordByMarketNameAndProductName);
             preparedStatement.setString(1, salesReq.getMarketName());
             preparedStatement.setString(2, salesReq.getProductName());
             resultSet = preparedStatement.executeQuery();
+
             if (resultSet.next()) {
-                salesResDto = new SalesResDto(
+                Sales sale = new Sales(
                         resultSet.getInt("sale_id"),
                         resultSet.getInt("product_id"),
                         resultSet.getString("category"),
@@ -250,24 +254,27 @@ public class SalesService {
                         resultSet.getInt("quantity"),
                         resultSet.getFloat("total")
                 );
+                connection.commit();
+                System.out.println(sale);
+                return sale;
             }
-            connection.commit();
-            if (salesResDto == null)
-                return sqlError.createDataErrors(0, "sale is not found");
-            return salesResDto;
+
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
             return this.sqlError.createDataErrors(e.getErrorCode(), "");
+
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
+        return sqlError.createDataErrors(0, salesReq.getMarketName()+" or "+salesReq.getProductName());
     }
+
 
     public static void main(String args[]) {
         SalesReq salesReq = new SalesReq();
         salesReq.setMarketName("cyka");
-        salesReq.setProductName("xxx");
+        salesReq.setProductName("new");
         SalesService test = new SalesService();
         SalesResDto salesResDto = (SalesResDto) test.getSaleRecordByMarketNameAndProductName(salesReq);
         System.out.println(salesResDto);

@@ -2,13 +2,13 @@ package com.market.acm.Model.DTO.SalesDto;
 
 public class SalesResDto {
 
-    private int saleId;
-    private int productId;
-    private String category;
-    private String brand;
-    private String name;
-    private int quantity;
-    private float total;
+    private final int saleId;
+    private final int productId;
+    private final String category;
+    private final String brand;
+    private final String name;
+    private final int quantity;
+    private final float total;
 
 
     public SalesResDto(int saleId, int productId, String category, String brand, String name, int quantity, float total) {

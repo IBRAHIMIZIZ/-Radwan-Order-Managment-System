@@ -20,6 +20,8 @@ public class SqlErrors {
     private final int usedData = 1062;
     private final int requiredData = 1364;
 
+    private final int notFound = 0;
+
     public Object createDataErrors(int ErrorCode, String data) {
         logger.error("SQL Error {}: Data={}", ErrorCode, data);
 
@@ -30,6 +32,8 @@ public class SqlErrors {
                 return buildErrorResponse(HttpStatus.BAD_REQUEST, "This data: " + data + " required");
             case wrongInput:
                 return buildErrorResponse(HttpStatus.BAD_REQUEST, "This data: " + data + " wrong input");
+            case notFound:
+                return buildErrorResponse(HttpStatus.NOT_FOUND, "This data: " + data + " not found");
             default:
                 return createModificationsErrors(ErrorCode);
         }

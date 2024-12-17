@@ -80,6 +80,10 @@ public class SalesReq {
     public SalesReq(){
 
     }
+    public SalesReq(String marketName , String productName ) {
+        this.marketName = marketName;
+        this.productName = productName;
+    }
 
     @Override
     public String toString() {
