@@ -11,7 +11,17 @@ public class SalesReq {
 
     private String productName;
 
+    private String marketName;
+
     private int productId;
+
+    public String getMarketName() {
+        return marketName;
+    }
+
+    public void setMarketName(String marketName) {
+        this.marketName = marketName;
+    }
 
     public int getProductId() {
         return productId;

@@ -19,19 +19,7 @@ public class MarketRepository {
     public static final String getSumTotal = "SELECT SUM(s.total) AS total_sum FROM sales s JOIN market_sales ms ON s.sale_id = ms.sale_id WHERE ms.market_id = ?";
     public static final String getSumTotalForAllMarkets = "SELECT m.market_name, m.market_id, SUM(s.total) AS total FROM market_sales ms JOIN sales s ON ms.sale_id = s.sale_id JOIN market m ON ms.market_id = m.market_id GROUP BY m.market_name, m.market_id";
     public static final String getAllMarkets = "select market_id, market_name, city from market";
-    public static final  String getGetAllMarketsWithManger = """
-                SELECT 
-                    m.market_id, 
-                    m.market_name, 
-                    m.city, 
-                    mm.emp_id, 
-                    e.* 
-                FROM 
-                    market m 
-                JOIN 
-                    market_manager mm ON m.market_id = mm.market_id 
-                JOIN 
-                    employee e ON mm.emp_id = e.employee_id;
-                """;
+    public static final String getGetAllMarketsWithManger = "SELECT m.market_id, m.market_name, m.city, mm.emp_id, e.* FROM market m JOIN market_manager mm ON m.market_id = mm.market_id JOIN employee e ON mm.emp_id = e.employee_id;";
+    public static final String getSaleRecordByMarketNameAndProductName = "SELECT s.* FROM sales AS s JOIN market_sales AS ms ON s.sale_id = ms.sale_id JOIN market AS m ON ms.market_id = m.market_id WHERE m.market_name = ? AND s.name = ?";
 
 }
