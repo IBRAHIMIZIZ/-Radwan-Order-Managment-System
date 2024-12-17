@@ -6,7 +6,7 @@ import java.sql.*;
 import java.util.Properties;
 
 public class ConnectionClass {
-    private static final String dbFilePath = "project/acm/src/main/resources/DB_Info.txt";
+    private static final String dbFilePath = "acm/src/main/resources/DB_Info.txt";
     private static String url = "", username = "", password = "";
 
     public static Connection getConnection() {

@@ -255,7 +255,6 @@ public class SalesService {
                         resultSet.getFloat("total")
                 );
                 connection.commit();
-                System.out.println(sale);
                 return sale;
             }
 
@@ -267,7 +266,7 @@ public class SalesService {
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
-        return sqlError.createDataErrors(0, salesReq.getMarketName()+" or "+salesReq.getProductName());
+        return sqlError.createDataErrors(0, salesReq.getMarketName() + " or " + salesReq.getProductName());
     }
 
 

@@ -1,7 +1,7 @@
 package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.SalesDto.SalesReq;
-import com.market.acm.Model.DTO.StorageDTO.MainStorageReqDto;
+import com.market.acm.Model.DTO.StorageDTO.UpdatePriceDto;
 import com.market.acm.Model.Entities.Main_Storage;
 import com.market.acm.Model.Entities.Orders;
 import com.market.acm.Model.Repository.StorageRepository;
@@ -269,21 +269,66 @@ public class MainStorageService {
 
     }
 
+    public Object updateProductInformation(Main_Storage product) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(StorageRepository.updateProductInformation);
+            preparedStatement.setString(1, product.getCategory());
+            preparedStatement.setString(4, product.getCategory());
+            preparedStatement.setString(2, product.getBrand());
+            preparedStatement.setString(5, product.getBrand());
+            preparedStatement.setString(3, product.getName());
+            preparedStatement.setString(6, product.getName());
+            preparedStatement.setInt(7, product.getProduct_id());
+            preparedStatement.executeUpdate();
+            connection.commit();
+        } catch (SQLException e) {
+            ConnectionClass.rollbackConnection(connection);
+            logger.error("Main Storage Service");
+            logger.error("Error in Updating Sales and Main Storage {} : ", e.getMessage());
+            return e;
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement);
+        }
+        return product;
+    }
+
+    public Object updatePrice(UpdatePriceDto price) {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(StorageRepository.updatePrice);
+            preparedStatement.setFloat(1, price.getPrice());
+            preparedStatement.setFloat(2, price.getPrice());
+            preparedStatement.setInt(3, price.getProductId());
+            preparedStatement.executeUpdate();
+            connection.commit();
+        } catch (SQLException e) {
+            ConnectionClass.rollbackConnection(connection);
+            logger.error("Main Storage Service");
+            logger.error("Error in Updating Price {} : ", e.getMessage());
+            return e;
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement);
+        }
+        return price;
+    }
+
     public static void main(String[] args) {
         Main_Storage product = new Main_Storage();
+        UpdatePriceDto price = new UpdatePriceDto();
         MainStorageService service = new MainStorageService();
-        product.setPrice(995.99f);
-        product.setQuantity(10);
-        product.setName("s24");
-        product.setCategory("Electronics");
-        product.setBrand("samsung");
-        service.addNewProduct(product);
-        product.setPrice(992.99f);
-        product.setQuantity(10);
-        product.setName("iphone 16 pro");
-        product.setCategory("Electronics");
-        product.setBrand("apple");
-        service.addNewProduct(product);
+//        product.setProduct_id(11);
+//        product.setName("s24");
+//        product.setCategory("Electronics");
+//        product.setBrand("samsung");
+//        service.updateProductInformation(product);
+        price.setPrice(27.35f);
+        price.setProductId(134);
+        service.updatePrice(price);
 
     }
 }
