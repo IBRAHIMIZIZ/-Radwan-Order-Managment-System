@@ -34,4 +34,9 @@ public class EmployeeController {
         return this.employeeService.getAllEmployee();
     }
 
+    @GetMapping(path = "/unassigned-employees")
+    public Object getUnassignedEmployees() {
+        return this.employeeService.getUnassignedEmployees();
+    }
+
 }

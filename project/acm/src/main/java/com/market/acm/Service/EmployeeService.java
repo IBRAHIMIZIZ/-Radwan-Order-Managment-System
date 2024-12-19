@@ -218,7 +218,7 @@ public class EmployeeService {
                         resultSet.getString("birthday"),
                         resultSet.getString("email"),
                         resultSet.getString("role"),
-                        resultSet.getBoolean("assigned_to_market")
+                        resultSet.getBoolean(6)
                 ));
             }
             connection.commit();

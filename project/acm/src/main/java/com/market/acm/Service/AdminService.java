@@ -166,6 +166,8 @@ public class AdminService {
     public Object assignEmployeeToMarket(AssigneEmployeeDto assigneEmployeeDto) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
+        System.out.println(assigneEmployeeDto.getEmployeeId());
+        System.out.println(assigneEmployeeDto.getMarketId());
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(AdminRepository.assignEmployeeToMarket);
