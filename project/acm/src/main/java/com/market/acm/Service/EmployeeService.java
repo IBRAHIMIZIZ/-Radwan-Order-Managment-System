@@ -53,11 +53,11 @@ public class EmployeeService {
             preparedStatement = connection.prepareStatement(EmployeeRepository.insertEmployee, Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setString(1, employeeReqDTO.getEmployee_name());
             preparedStatement.setString(2, employeeReqDTO.getBirthday());
+            System.out.println(employeeReqDTO.getBirthday());
             preparedStatement.setString(3, "");
             preparedStatement.setString(4, Hashing.hashPassword(password));
             preparedStatement.setString(5, employeeReqDTO.getRole());
             preparedStatement.executeUpdate();
-            System.out.println(employee.getBirthday());
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 employee.setEmployee_id(resultSet.getInt(1));

@@ -241,27 +241,29 @@ public class MarketService {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
-        ArrayList<Market> allMarket = new ArrayList<>();
+        ArrayList<MarketResponse> allMarket = new ArrayList<>();
         try {
             connection.setAutoCommit(false);
-            preparedStatement = connection.prepareStatement(MarketRepository.getGetAllMarketsWithManger);
+            preparedStatement = connection.prepareStatement(MarketRepository.getAllMarkets);
             resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
-                allMarket.add(new Market(
+                allMarket.add(new MarketResponse(
                         resultSet.getInt("market_id"),
-                        resultSet.getString("market_name"),
-                        resultSet.getString("city"), new Employee(
-                        resultSet.getInt("emp_id"),
-                        resultSet.getString("name"),
-                        resultSet.getString("email")
+                        resultSet.getString("city"),
+                        resultSet.getString("market_name")
 
-                )));
+                ));
             }
             connection.commit();
-            if (allMarket.size() > 0)
+            if (allMarket.size() > 0){
+                System.out.println("here");
                 return ResponseEntity.ok(allMarket);
-            else
+            }
+            else{
+                System.out.println("here----2");
                 return ResponseEntity.notFound().build();
+            }
+
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             ConnectionClass.rollbackConnection(connection);
@@ -350,6 +352,32 @@ public class MarketService {
             ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
         return null;
+    }
+    public Object getAllMarketsWithoutManager() {
+        Connection connection = ConnectionClass.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        ArrayList<MarketResponse> markets = new ArrayList<>();
+
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(MarketRepository.getAllMarketsWithoutManager); //int market_id, String city, String market_name
+            resultSet = preparedStatement.executeQuery();
+            while (resultSet.next()) {
+                markets.add(new MarketResponse(
+                        resultSet.getInt("market_id"),
+                        resultSet.getString("city"),
+                        resultSet.getString("market_name")));
+            }
+            connection.commit();
+            return markets;
+        } catch (SQLException exception) {
+            logger.error("Admin Service");
+            logger.error("Error Getting All Markets Without Manager {} : ", exception.getMessage());
+            return sqlError.createDataErrors(exception.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
+        }
     }
 
 

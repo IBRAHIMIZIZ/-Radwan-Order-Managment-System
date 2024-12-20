@@ -50,5 +50,10 @@ public class Market {
         return this.marketService.saveMarket(data);
     }
 
+    @GetMapping(path = "/market-without-manager")
+    public Object getMarketWithoutManager() {
+        return this.marketService.getAllMarketsWithoutManager();
+    }
+
 
 }
