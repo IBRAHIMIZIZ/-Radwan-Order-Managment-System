@@ -35,6 +35,7 @@ public class Market {
     public Object getMarketEmployees(@RequestParam String market_name) {
         return this.marketService.getAllEmployeesByMarket(market_name);
     }
+
     @GetMapping(path = "/market-employees-id")
     public Object getMarketEmployees(@RequestParam int market_id) {
         return this.marketService.getAllEmployeesByMarketId(market_id);
