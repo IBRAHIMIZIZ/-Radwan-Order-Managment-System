@@ -16,7 +16,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 @Service
-public class SalaryService {
+public class    SalaryService {
 
     @Autowired
     private SqlErrors sqlErrors = new SqlErrors();

@@ -2,6 +2,7 @@ package com.market.acm.Service;
 
 import com.market.acm.Model.DTO.MarketDto.MarketLoginResponse;
 import com.market.acm.Model.DTO.UserDto.EmpLoginResponse;
+import com.market.acm.Model.DTO.UserDto.ManagerPinCodeReq;
 import com.market.acm.Model.DTO.UserDto.ManagerReqDTO;
 import com.market.acm.Model.DTO.OrderDto.RequestOrder;
 import com.market.acm.Model.DTO.UserDto.MangerCheckIdentity;
@@ -30,25 +31,23 @@ public class ManagerService {
     private SqlErrors sqlError = new SqlErrors();
 
     @Autowired
-    private OrderService orderService = new OrderService();
-
-    @Autowired
     private Result result = new Result();
 
     public Object addMarketManger(ManagerReqDTO manger) {
-        Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
+        Connection connection = ConnectionClass.getConnection();
         Market_Manager manager = new MangerMapper().reqToAdmin(manger);
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(ManagerRepository.addManager);
             preparedStatement.setInt(1, manager.getEmployee_id());
-            preparedStatement.setInt(3, manger.getMarket_id());
+            preparedStatement.setInt(2, manger.getMarket_id());
             preparedStatement.executeUpdate();
             connection.commit();
         } catch (SQLException exception) {
             System.out.println(exception.getMessage());
             ConnectionClass.rollbackConnection(connection);
+            return new EmployeeService().deleteEmployee(manager.getEmployee_id());
         } finally {
             ConnectionClass.closeConnection(connection, preparedStatement);
         }
@@ -67,11 +66,14 @@ public class ManagerService {
             if (resultSet.next()) {
                 manager.setPincode(resultSet.getInt("pincode"));
                 manager.setMarket_id(resultSet.getInt("market_id"));
+                return manager;
             }
-            return this.result.getLoginResponse(manager);
+            return ResponseEntity.status(202).body(manager);
         } catch (SQLException e) {
             System.out.println(e.getMessage());
             return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        }finally {
+            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
         }
 
     }
@@ -102,8 +104,7 @@ public class ManagerService {
             return ResponseEntity.badRequest().build();
         }
         try (Connection connection = ConnectionClass.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(
-                     "SELECT pincode FROM market_manager WHERE emp_id = ? AND market_id = ?")) {
+             PreparedStatement preparedStatement = connection.prepareStatement("SELECT pincode FROM market_manager WHERE emp_id = ? AND market_id = ?")) {
             preparedStatement.setInt(1, identity.getManager_id());
             preparedStatement.setInt(2, identity.getMarket_id());
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
@@ -121,6 +122,24 @@ public class ManagerService {
         } catch (SQLException e) {
             Logger.getLogger(this.getClass().getName()).log(Level.SEVERE, "Database error", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    public Object addPinCode(ManagerPinCodeReq pinCodeReq) {
+        PreparedStatement preparedStatement = null;
+        Connection connection = ConnectionClass.getConnection();
+        try {
+            preparedStatement = connection.prepareStatement("update market_manager set pincode=? where emp_id=?");
+            preparedStatement.setInt(1, pinCodeReq.getPin());
+            preparedStatement.setInt(2, pinCodeReq.getEmp_id());
+            preparedStatement.executeUpdate();
+            return this.result.result(pinCodeReq);
+        } catch (SQLException e) {
+            Logger.getLogger(this.getClass().getName()).log(Level.SEVERE, "Add pin code", e);
+            ConnectionClass.rollbackConnection(connection);
+            return this.sqlError.createDataErrors(e.getErrorCode(), "");
+        } finally {
+            ConnectionClass.closeConnection(connection, preparedStatement);
         }
     }
 

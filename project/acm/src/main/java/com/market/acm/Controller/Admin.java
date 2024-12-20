@@ -1,6 +1,7 @@
 package com.market.acm.Controller;
 
 import com.market.acm.Model.DTO.UserDto.AdminReqDTO;
+import com.market.acm.Model.DTO.UserDto.AssigneEmployeeDto;
 import com.market.acm.Model.DTO.UserDto.EmployeeReqDTO;
 import com.market.acm.Model.Entities.Market;
 import com.market.acm.Model.Entities.Orders;
@@ -15,9 +16,6 @@ import org.springframework.web.bind.annotation.*;
 public class Admin {
     @Autowired
     private AdminService adminService = new AdminService(); // 9 ->20   20
-
-    @Autowired
-    private EmployeeService employeeService = new EmployeeService();
 
     @PostMapping(path = "/save-user")
     public Object saveUser(@RequestBody EmployeeReqDTO emp) {
@@ -52,9 +50,10 @@ public class Admin {
         return this.adminService.getMarkets();
     }
 
-
-
-
+    @PostMapping(path = "/add-emp-market")
+    public Object addEmpToMarket(@RequestBody AssigneEmployeeDto emp) {
+        return this.adminService.assignEmployeeToMarket(emp);
+    }
 
 
 }

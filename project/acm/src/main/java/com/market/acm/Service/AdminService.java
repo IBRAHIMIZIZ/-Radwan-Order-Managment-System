@@ -94,11 +94,6 @@ public class AdminService {
         }
 
     }
-
-    public Object addManger(ManagerReqDTO manger) {
-        return this.managerService.addMarketManger(manger);
-    }
-
     public Object saveUser(EmployeeReqDTO emp) {
         return this.employeeService.saveEmployee(emp);
     }
@@ -166,6 +161,8 @@ public class AdminService {
     public Object assignEmployeeToMarket(AssigneEmployeeDto assigneEmployeeDto) {
         Connection connection = ConnectionClass.getConnection();
         PreparedStatement preparedStatement = null;
+        System.out.println(assigneEmployeeDto.getEmployeeId());
+        System.out.println(assigneEmployeeDto.getMarketId());
         try {
             connection.setAutoCommit(false);
             preparedStatement = connection.prepareStatement(AdminRepository.assignEmployeeToMarket);
@@ -186,31 +183,6 @@ public class AdminService {
         }
     }
 
-    public Object getAllMarketsWithoutManager() {
-        Connection connection = ConnectionClass.getConnection();
-        PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-        ArrayList<Market> markets = new ArrayList<>();
 
-        try {
-            connection.setAutoCommit(false);
-            preparedStatement = connection.prepareStatement(MarketRepository.getAllMarketsWithoutManager);
-            resultSet = preparedStatement.executeQuery();
-            while (resultSet.next()) {
-                markets.add(new Market(
-                        resultSet.getInt("market_id"),
-                        resultSet.getString("market_name"),
-                        resultSet.getString("city")));
-            }
-            connection.commit();
-            return markets;
-        } catch (SQLException exception) {
-            logger.error("Admin Service");
-            logger.error("Error Getting All Markets Without Manager {} : ", exception.getMessage());
-            return sqlError.createDataErrors(exception.getErrorCode(), "");
-        } finally {
-            ConnectionClass.closeConnection(connection, preparedStatement, resultSet);
-        }
-    }
 
 }

@@ -43,6 +43,7 @@ public class Authentication {
 
     public ResponseEntity<EmpLoginResponse> managerPage(EmpLoginResponse response) {
         String role = "manager";
+        System.out.println("managerPage");
         if (role.equals(response.getRole()))
             return ResponseEntity.ok().body(response);
         else

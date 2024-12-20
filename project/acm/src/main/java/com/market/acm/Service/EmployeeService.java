@@ -9,6 +9,7 @@ import com.market.acm.Model.Entities.Salary;
 import com.market.acm.Model.Mapper.EmployeeReqToEmployee;
 import com.market.acm.Utilities.ConnectionClass;
 import com.market.acm.Model.Repository.EmployeeRepository;
+import com.market.acm.Utilities.DataAndTime;
 import com.market.acm.Utilities.Hashing;
 import com.market.acm.Utilities.PasswordGenerator;
 import com.market.acm.Valdtion.Errors.SqlErrors;
@@ -42,7 +43,7 @@ public class EmployeeService {
         employee.setPassword(password);
         employee.setEmail(email);
         Object status = new Object();
-        salaryService salaryService = new salaryService();
+        SalaryService salaryService = new SalaryService();
         Salary salary = new Salary();
         salary.setTotalSalary(employeeReqDTO.getSalary());
         salary.setSalary(employeeReqDTO.getSalary());
@@ -52,11 +53,11 @@ public class EmployeeService {
             preparedStatement = connection.prepareStatement(EmployeeRepository.insertEmployee, Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setString(1, employeeReqDTO.getEmployee_name());
             preparedStatement.setString(2, employeeReqDTO.getBirthday());
+            System.out.println(employeeReqDTO.getBirthday());
             preparedStatement.setString(3, "");
             preparedStatement.setString(4, Hashing.hashPassword(password));
             preparedStatement.setString(5, employeeReqDTO.getRole());
             preparedStatement.executeUpdate();
-            System.out.println(employee.getBirthday());
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 employee.setEmployee_id(resultSet.getInt(1));
@@ -217,7 +218,7 @@ public class EmployeeService {
                         resultSet.getString("birthday"),
                         resultSet.getString("email"),
                         resultSet.getString("role"),
-                        resultSet.getBoolean("assigned_to_market")
+                        resultSet.getBoolean(6)
                 ));
             }
             connection.commit();
