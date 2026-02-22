@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <img src="..\img\PHU_ACM_new_new.png" height="200" width="350" >
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="../css/AdminDashboard.css">
+    <link rel="stylesheet" href="../css/table.css">
+    <script src="../authentication/adminAuthenticator.js"></script>
+    <style>
+        .form-card {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 400px;
+    margin: 10px auto;
+    text-align: center;
+}
+
+.form-card input {
+    margin: 8px 0;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 90%;
+}
+
+.form-card .form-buttons {
+    margin-top: 10px;
+}
+
+.form-card button {
+    padding: 8px 12px;
+    margin: 5px;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.form-card button:hover {
+    background-color: #0056b3;
+}
+
+.button-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .button-container .button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .button-container .button:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        table th {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .log{
+            background-color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="admin-content"></h1>
+    
+    <div class="card">
+        <h2>Admin Info</h2>
+        <p><strong id="name">Name:</strong></p>
+        <p><strong id="email">Email:</strong></p>
+        <p><strong>Role:</strong> Administrator</p>
+        <button class="button log" onclick="clearSession()">LOG OUT</button>
+    </div>
+
+    <div class="button-container">
+        <button class="button" id="main-storage" onclick="showMainStorage()">Main Storage</button>
+        <button class="button" id="toggleTableBtn">View Employees</button>
+        <button class="button" id="viewMarketEmployees" onclick="toggleMarketEmployees()">View market Employees</button>
+        <button class="button" id = "market-button">Markets</button>
+        <button class="button" id="orders" onclick="function5()">Orders</button>
+        <button class="button" onclick="saveEmployee()">Save Employee</button>
+        <button class="button" onclick="saveMarket()">Save Market</button>
+        <button class="button"  id="salesTableButton">Markets Sales</button>
+        <button class="button" id="add-Product-button" onclick="toggleForm()">Add Product</button>
+        <button class="button" onclick="addEmpToMarket()">Add Employee To Market</button>
+    </div>
+    <br>
+    
+    <div class="search-container center-flex">
+        <input type="text" id="search-bar" placeholder="Search by name" class="d-none" oninput="filterTable()">
+    </div>
+
+    <!-- Dynamic Market Employees Section -->
+    <div id="input-container" style="display: none;" class="center-flex">
+        <label for="marketName" class="mr-1">Enter Market Name: </label>
+        <input type="text" id="marketName" placeholder="Enter market name" class="mr-1">
+        <button onclick="loadTable()">Searcher</button>
+    </div>
+    
+    <!-- Table Display Section -->
+    <div id="storage-table"></div>
+    <div id="market-emp-searcher" style="color: red; font-weight: bold; margin-top: 10px;"></div>
+    <div id="market-emp-searcher-table"></div>
+    <div id="employee-table"></div>
+    <div id="toggleSalesTable"></div>
+    <div id="add-Product"></div>
+    <div id ="addEmpToMarket" ></div>
+    <div id ="table-markets" ></div>
+    <script src="../js/Dashboard.js"></script>
+    <script>
+        function clearSession() {
+            sessionStorage.clear();
+            window.location.href = '../pages/index.html';
+        }
+        const marketApiUrl = "http://localhost:8080/market/all";
+        const employeeApiUrl = "http://localhost:8080/market/market-employees-id";
+
+        const toggleButton = document.getElementById("market-button");
+        const tableContainer = document.getElementById("table-markets");
+
+        let isMarketTableVisible = false;
+
+        toggleButton.addEventListener("click", async () => {
+            if (!isMarketTableVisible) {
+                if (tableContainer.innerHTML === "") {
+                    const response = await fetch(marketApiUrl);
+                    const markets = await response.json();
+                    createMarketTable(markets);
+                }
+                tableContainer.style.display = "block";
+                toggleButton.textContent = "Hide Market Table";
+            } else {
+                tableContainer.style.display = "none";
+                toggleButton.textContent = "Markets";
+            }
+            isMarketTableVisible = !isMarketTableVisible;
+        });
+
+        function createMarketTable(markets) {
+            const table = document.createElement("table");
+
+            // Create table header
+            const headerRow = table.insertRow();
+            ["Market ID", "Market Name", "City", "Action"].forEach(headerText => {
+                const th = document.createElement("th");
+                th.textContent = headerText;
+                headerRow.appendChild(th);
+            });
+
+            // Populate table rows
+            markets.forEach(market => {
+                const marketRow = table.insertRow();
+
+                Object.values(market).forEach(value => {
+                    const cell = marketRow.insertCell();
+                    cell.textContent = value;
+                });
+
+                // Add "Action" button
+                const actionCell = marketRow.insertCell();
+                const actionButton = document.createElement("button");
+                actionButton.textContent = "View Employees";
+                actionButton.addEventListener("click", () => toggleEmployeeTable(market.market_id, marketRow));
+                actionCell.appendChild(actionButton);
+            });
+
+            tableContainer.appendChild(table);
+        }
+
+        function toggleEmployeeTable(marketId, marketRow) {
+            let employeeRow = marketRow.nextElementSibling;
+
+            // Check if the next row is the employee table row
+            if (employeeRow && employeeRow.classList.contains("employee-row")) {
+                // Toggle visibility
+                employeeRow.style.display = 
+                    employeeRow.style.display === "none" ? "table-row" : "none";
+            } else {
+                // Create a new employee row
+                employeeRow = marketRow.parentNode.insertRow(marketRow.rowIndex + 1);
+                employeeRow.className = "employee-row";
+
+                const employeeCell = employeeRow.insertCell();
+                employeeCell.colSpan = 4; // Span across all columns
+                fetchEmployeeData(marketId, employeeCell);
+            }
+        }
+
+        async function fetchEmployeeData(marketId, container) {
+            const response = await fetch(`${employeeApiUrl}?market_id=${marketId}`);
+            const employees = await response.json();
+            createEmployeeTable(employees, container);
+        }
+
+        function createEmployeeTable(employees, container) {
+            const table = document.createElement("table");
+
+            // Create table header
+            const headerRow = table.insertRow();
+            ["Employee ID", "Employee Name", "Email", "Birthday", "Role"].forEach(headerText => {
+                const th = document.createElement("th");
+                th.textContent = headerText;
+                headerRow.appendChild(th);
+            });
+
+            // Populate table rows
+            employees.forEach(employee => {
+                const row = table.insertRow();
+                ["employee_id", "employee_name", "email", "birthday", "role"].forEach(key => {
+                    const cell = row.insertCell();
+                    cell.textContent = employee[key];
+                });
+            });
+
+            container.innerHTML = ""; // Clear any previous content
+            container.appendChild(table);
+        }
+    </script>
+    
+
+</body>
+</html>

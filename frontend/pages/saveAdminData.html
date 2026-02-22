@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Name and PIN Code Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .form-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .form-container h2 {
+            margin-bottom: 20px;
+        }
+        .form-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .form-container button {
+            width: 100%;
+            padding: 10px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .form-container button:hover {
+            background-color: #4cae4c;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Fill your username and PIN code</h2>
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="User Name" required>
+            <input type="password" id="pinCode" placeholder="PIN Code" required>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+    <script>
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent default form submission
+
+            // Get form values
+            const username = document.getElementById('username').value.trim();
+            const pincode = document.getElementById('pinCode').value.trim();
+
+            // Validate form inputs
+            if (!username || !pinCode) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            // Retrieve and parse userData from sessionStorage
+            const userDataString = sessionStorage.getItem('userData');
+            const userData = JSON.parse(userDataString);
+
+            // Ensure userData exists and has employee_id
+            if (!userData || !userData.employee_id) {
+                alert('Session expired. Please log in again.');
+                window.location.href = '../pages/login.html';
+                return;
+            }
+
+            const employeeId = userData.employee_id; // Get the employee_id
+
+            try {
+                // Send data to the API
+                const response = await fetch('http://localhost:8080/admin/adding-admin-info', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        pincode: pincode,
+                        id: employeeId, // Correctly send employeeId
+                    }),
+                });
+
+                // Handle response
+                if (response.ok) {
+                    window.location.href = '../pages/index.html'; // Redirect on success
+                } else {
+                    alert(`Failed to submit data. Error: ${response.statusText}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    </script>
+</body>
+</html>

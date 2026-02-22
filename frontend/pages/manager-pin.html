@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIN Code Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .form-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .form-container h2 {
+            margin-bottom: 20px;
+        }
+        .form-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .form-container button {
+            width: 100%;
+            padding: 10px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .form-container button:hover {
+            background-color: #4cae4c;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Enter Your PIN Code</h2>
+        <form id="pinForm">
+            <input type="password" id="pin" placeholder="PIN Code" required>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const userDataString = sessionStorage.getItem('userData');
+
+            if (!userDataString) {
+                alert('Session expired. Please log in again.');
+                window.location.href = '../pages/login.html';
+                return;
+            }
+
+            const userData = JSON.parse(userDataString);
+            if (userData.role !== 'manager') {
+                alert('Access denied. You are not a manager.');
+                window.location.href = '../pages/login.html';
+            }
+        });
+
+        document.getElementById('pinForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const pin = document.getElementById('pin').value.trim(); // Corrected ID
+            if (!pin) {
+                alert('Please enter your PIN code.');
+                return;
+            }
+
+            const userData = JSON.parse(sessionStorage.getItem('userData'));
+            const emp_id = userData.employee_id;
+
+            try {
+                const response = await fetch('http://localhost:8080/manager/add-pinCode', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ pin, emp_id }),
+                });
+
+                if (response.ok) {
+                    alert('PIN code added successfully!');
+                    window.location.href = '../pages/index.html';
+                } else {
+                    const errorDetails = await response.json();
+                    alert(`Failed to submit PIN code: ${errorDetails.message || response.statusText}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An unexpected error occurred. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>

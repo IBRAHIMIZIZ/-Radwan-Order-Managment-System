@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pincode Popup</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        
+    </style>
+</head>
+<body>
+    <button class="open-popup">Enter Pincode</button>
+
+    <div class="overlay"></div>
+    <div class="popup">
+        <h2>Enter Pincode</h2>
+        <div class="pincode-container">
+            <input type="text" maxlength="1" class="pincode" />
+            <input type="text" maxlength="1" class="pincode" />
+            <input type="text" maxlength="1" class="pincode" />
+            <input type="text" maxlength="1" class="pincode" />
+        </div>
+        <span class="error-message">Invalid Pincode</span>
+        <span class="success-message">Pincode Entered Successfully</span>
+        <button class="close-popup">Close</button>
+    </div>
+
+    <script>
+        const openPopupButton = document.querySelector('.open-popup');
+        const closePopupButton = document.querySelector('.close-popup');
+        const popup = document.querySelector('.popup');
+        const overlay = document.querySelector('.overlay');
+        const pincodeInputs = document.querySelectorAll('.pincode');
+        const errorMessage = document.querySelector('.error-message');
+        const successMessage = document.querySelector('.success-message');
+
+        openPopupButton.addEventListener('click', () => {
+            overlay.style.display = 'block';
+            popup.style.display = 'block';
+            pincodeInputs[0].focus();
+        });
+
+        closePopupButton.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            popup.style.display = 'none';
+            resetPincode();
+        });
+
+        overlay.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            popup.style.display = 'none';
+            resetPincode();
+        });
+
+        pincodeInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+                if (value && index < pincodeInputs.length - 1) {
+                    pincodeInputs[index + 1].focus();
+                } else if (!value && index > 0) {
+                    pincodeInputs[index - 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && index > 0) {
+                    pincodeInputs[index - 1].focus();
+                }
+            });
+        });
+
+        function validatePincode() {
+            const pincode = Array.from(pincodeInputs).map(input => input.value).join('');
+            if (pincode.length === pincodeInputs.length && !isNaN(pincode)) {
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'block';
+            } else {
+                successMessage.style.display = 'none';
+                errorMessage.style.display = 'block';
+            }
+        }
+
+        function resetPincode() {
+            pincodeInputs.forEach(input => input.value = '');
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <script src="../js/login.js" defer></script> <!-- Added 'defer' to ensure JS loads after HTML -->
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="../img/logo-white-text.png" alt="PHU ACM Logo">
+        </div>
+        <div class="card">
+            <h2>Welcome to the Login Page</h2>
+            <div class="role-select">
+                <button type="button" onclick="showForm('Market')">Market</button>
+                <button type="button" onclick="showForm('Employee')">Employee</button>
+            </div>
+
+            <!-- Market Login Form -->
+            <form id="Market-form" class="hidden" onsubmit="marketLogin(event)">
+                <h3>Market Login</h3>
+                <input id="market_name" type="text" placeholder="Market Name" required>
+                <input id="market_password" type="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+
+            <!-- Employee Login Form -->
+            <form id="Employee-form" class="hidden" onsubmit="employeeLogin(event)">
+                <h3>Employee Login</h3>
+                <input id="employee-email" type="text" placeholder="Email" required>
+                <input id="employee-password" type="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+                <span class="forgot-password" onclick="showForgotPassword()">Forgot Password?</span>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form id="ForgotPassword-form" class="hidden" onsubmit="resetPassword(event)">
+                <h3>Forgot Password</h3>
+                <input id="forgot-email" type="email" placeholder="Email" required>
+                <input id="forgot-birthday" type="date" required>
+                <button type="submit">Reset Password</button>
+                <button type="button" onclick="goBack()">Back to Login</button>
+            </form>
+            <div id="response" style="color: red; margin: 10px;"></div>
+        </div>
+    </div>
+    <div id="pop" class="font"></div>
+</body>
+</html>

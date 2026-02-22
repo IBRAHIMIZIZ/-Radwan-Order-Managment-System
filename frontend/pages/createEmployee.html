@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Information Form</title>
+    <link rel="stylesheet" href="../css/createEmployee.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>User Information</h2>
+    <form id="userForm">
+        <div class="form-group">
+            <label for="first-name">First Name:</label>
+            <input type="text" id="first-name" name="first-name" required>
+        </div>
+        <div class="form-group">
+            <label for="last-name">Last Name:</label>
+            <input type="text" id="last-name" name="last-name" required>
+        </div>
+        <div class="form-group">
+            <label for="birthday">Birthday:</label>
+            <input type="date" id="birthday" name="birthday" required>
+        </div>
+        <div class="form-group">
+            <label for="role">Role:</label>
+            <select id="role" name="role" required>
+                <option value="">Select Role</option>
+                <option value="admin">Admin</option>
+                <option value="manager">Manager</option>
+                <option value="employee">Employee</option>
+            </select>
+        </div>
+        <!-- Market dropdown will be added dynamically here -->
+        <div class="form-group" id="market-dropdown-container" style="display: none;">
+            <label for="market">Select Market:</label>
+            <select id="market" name="market">
+                <option value="">Select Market</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="salary">Salary:</label>
+            <input type="number" id="salary" name="salary" min="0" step="0.01" required>
+        </div>
+        <input type="submit" value="Submit">
+    </form>
+</div>
+
+<script>
+    // Fetch markets without managers and populate the dropdown
+    async function fetchAndPopulateMarkets() {
+    try {
+        const response = await fetch('http://localhost:8080/market/market-without-manager', {
+            method: 'GET',
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const markets = await response.json();
+        const marketDropdown = document.getElementById('market');
+
+        // Clear any existing options
+        marketDropdown.innerHTML = '<option value="">Select Market</option>';
+
+        // Populate dropdown
+        markets.forEach(market => {
+            const option = document.createElement('option');
+            option.value = market.market_id; // Use market_id as the value
+            option.textContent = market.market_name; // Display market_name
+            marketDropdown.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error('Error fetching markets:', error);
+    }
+}
+
+// Handle role selection
+document.getElementById('role').addEventListener('change', function () {
+    const marketDropdownContainer = document.getElementById('market-dropdown-container');
+
+    if (this.value === 'manager') {
+        marketDropdownContainer.style.display = 'block'; // Show dropdown
+        fetchAndPopulateMarkets(); // Fetch and populate markets
+    } else {
+        marketDropdownContainer.style.display = 'none'; // Hide dropdown
+    }
+});
+
+// Handle form submission
+document.getElementById('userForm').addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    const market_id = document.getElementById('market').value || null; // Get market_id or null if not selected
+    const role = document.getElementById('role').value;
+    const formData = {
+        employee_name: `${document.getElementById('first-name').value} ${document.getElementById('last-name').value}`,
+        role,
+        birthday: document.getElementById('birthday').value,
+        salary: parseFloat(document.getElementById('salary').value),
+        market_id: role === 'manager' ? market_id : null, // Include market_id only if role is 'Manager'
+    };
+
+    try {
+        // Save the user
+        const response = await fetch('http://localhost:8080/admin/save-user', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(`Error saving user: ${data.message}`);
+        }
+
+        // If the role is 'Manager', save the manager-market association
+        if (role === 'manager' && market_id) {
+            const managerData = {
+                employeeId: data.employee_id, // Use the employee_id returned from the first request
+                market_id,
+            };
+
+            const addManagerResponse = await fetch('http://localhost:8080/manager/add-manager-to-market', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(managerData),
+            });
+
+            if (!addManagerResponse.ok) {
+                const errorData = await addManagerResponse.json();
+                throw new Error(`Error saving manager-market association: ${errorData.message}`);
+            }else{
+                alert('User added successfully!');
+                window.location.href = '../pages/AdminDashboard.html'
+            }
+        }else
+        alert('Failed to Add User');
+    } catch (error) {
+        console.error('Error:', error);
+        alert(`An error occurred: ${error.message}`);
+    }
+});
+</script>
+
+</body>
+</html>

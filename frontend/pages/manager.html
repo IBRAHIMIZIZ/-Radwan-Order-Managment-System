@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/AdminDashboard.css"> <!-- Custom CSS -->
+    <script src="../authentication/managerAuthenticator.js"></script>
+    <img src="..\img\PHU_ACM_new_new.png" height="200" width="350">
+    <style>
+        /* General Styling */
+        body {
+            background-color: #f9f9f9;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+        }
+
+
+
+        .button-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .button-container .button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .button-container .button:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        table th {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        #searchBarContainer,
+        #dropdownContainer {
+            margin: 20px auto;
+            max-width: 400px;
+            text-align: center;
+        }
+
+
+
+        #totalSalesHeader {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.5rem;
+            color: #007bff;
+        }
+
+        .sale-data table {
+            background-color: #fdfdfd;
+            border: none;
+            margin-top: 10px;
+        }
+        .log{
+            background-color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Header -->
+    <h1>Manager Dashboard</h1>
+
+    <!-- Manager Info Card -->
+    <div class="card">
+        <h2>Manager Info</h2>
+        <p><strong id="name">Name:</strong></p>
+        <p><strong id="email">Email:</strong></p>
+        <p><strong>Role:</strong> Manager</p>
+        <button class="button log" onclick="clearSession()">LOG OUT</button>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="button-container">
+        <button class="button" onclick="storagetable()">Get Products</button>
+        <button class="button" onclick="prepareDropdown('requestOrder')">Request Order</button>
+        <button class="button" onclick="fetchMarketSales()">Market Sales</button>
+        <button id="fetchButton" class="button" onclick="toggleEmployeesTable()">Show Employees</button>
+        <button class="button" id="toggle-salary">Show Salary Records</button>
+    </div>
+
+    <!-- Search Bar -->
+    <div id="searchBarContainer" class="d-none">
+        <input type="text" id="searchBar" class="form-control" placeholder="Search by Product Name..."
+            oninput="storageSearchBar()">
+    </div>
+
+    <!-- Product Table -->
+    <div id="storge-table" class="container"></div>
+
+    <!-- Dropdown and Quantity Input -->
+    <div id="dropdownContainer" style="display: none;">
+        <label for="productDropdown">Select a product:</label>
+        <select id="productDropdown" class="form-control">
+            <option value="">--Select--</option>
+        </select>
+        <div>
+            <label for="quantityInput">Enter Quantity:</label>
+            <input type="number" id="quantityInput" class="form-control" min="1">
+        </div>
+        <div style="margin-top: 10px;">
+            <button id="actionButton">Submit</button>
+        </div>
+    </div>
+    <div id="employee-container">
+        <table id="employees-table">
+            <!-- Table Content will be inserted dynamically -->
+        </table>
+    </div>
+    <!-- Total Sales Section -->
+    <div id="totalSalesHeader" style="display: none;">
+        Total Sales: <span id="totalSales"></span>
+    </div>
+    <div id="dynamicTableContainer" style="display: none;"></div>
+
+    <div id="salary-container"></div>
+
+    <div id="sales-table"></div>
+
+    <!-- Script -->
+    <script src="../js/manager.js"></script>
+    <script>
+        function clearSession() {
+            sessionStorage.clear();
+            window.location.href = '../pages/index.html';
+        }
+    </script>
+</body>
+
+</html>
